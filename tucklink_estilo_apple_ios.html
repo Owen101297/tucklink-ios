@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Links</title>
-  <meta name="application-name" content="Links">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TuckLink</title>
+  <meta name="application-name" content="TuckLink">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Links">
+  <meta name="apple-mobile-web-app-title" content="TuckLink">
   <meta name="color-scheme" content="light dark">
+  <meta name="tucklink-version" content="__REVISION__">
 
   <!-- PWA: instalación en iOS / Android -->
   <link rel="manifest" href="manifest.json">
@@ -41,33 +42,8 @@
   <link rel="apple-touch-startup-image" href="splash/834x1194@2.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="splash/1024x1366@2.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'media',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            ios: {
-              bgLight: '#F2F2F7',
-              bgDark: '#000000',
-              cardLight: '#FFFFFF',
-              cardDark: '#1C1C1E',
-              fillLight: '#E5E5EA',
-              fillDark: '#2C2C2E',
-              blue: '#007AFF',
-              blueDark: '#0A84FF',
-              sepLight: '#C6C6C8',
-              sepDark: '#38383A',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./pwa-updates.js"></script>
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
@@ -76,8 +52,25 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
       overscroll-behavior-y: contain;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      min-height: 100dvh;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    #appHeader {
+      padding-top: calc(12px + env(safe-area-inset-top));
+    }
+    #appContent {
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
+    #backupModal {
+      max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      overscroll-behavior: contain;
+    }
+    #backupModal::backdrop {
+      background: rgb(0 0 0 / 40%);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -113,6 +106,7 @@
     }
     /* Píldora toast centrada (Motion controla el resto del transform) */
     #toast {
+      top: calc(12px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
     }
@@ -165,8 +159,7 @@
       .tab-item.is-active { color: #0A84FF; }
     }
     .tab-item:active { opacity: 0.6; }
-    /* Barra inferior: estilos críticos propios para no depender de Tailwind.
-       Si el CDN no carga, la barra sigue fija abajo y visible. */
+    /* Barra inferior dentro del área segura del dispositivo. */
     #tabBar {
       position: fixed;
       left: 0;
@@ -174,6 +167,8 @@
       bottom: 0;
       z-index: 40;
       padding-bottom: max(6px, env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
       background-color: rgba(242, 242, 247, 0.94);
       border-top: 1px solid rgba(0, 0, 0, 0.08);
       box-shadow: 0 -1px 12px rgba(0, 0, 0, 0.04);
@@ -200,7 +195,7 @@
 <body class="bg-[#F2F2F7] dark:bg-black text-black dark:text-white min-h-screen flex flex-col selection:bg-[#007AFF] selection:text-white">
 
   <!-- Barra de Navegación Superior Estilo iOS -->
-  <header class="sticky top-0 z-30 ios-glass bg-[#F2F2F7]/85 dark:bg-black/80 border-b border-black/[0.08] dark:border-white/[0.12] px-4 pt-3 pb-3">
+  <header id="appHeader" class="sticky top-0 z-30 ios-glass bg-[#F2F2F7]/85 dark:bg-black/80 border-b border-black/[0.08] dark:border-white/[0.12] px-4 pb-3">
     <div class="max-w-lg mx-auto">
       <!-- Volver a Inicio (solo en la pantalla Enlaces) -->
       <div id="headerBackRow" style="display:none" class="items-center mb-1">
@@ -216,7 +211,7 @@
       <!-- Título Grande Estilo Apple -->
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h1 id="pageTitle" class="text-[28px] font-bold tracking-tight leading-none text-black dark:text-white">Links</h1>
+          <h1 id="pageTitle" class="text-[28px] font-bold tracking-tight leading-none text-black dark:text-white">TuckLink</h1>
           <p id="statsText" class="text-[13px] font-medium text-[#8E8E93] mt-1">0 guardados</p>
         </div>
 
@@ -227,10 +222,12 @@
             </svg>
           </button>
 
-          <button onclick="openBackupModal()" aria-label="Opciones y respaldo" class="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <button id="settingsButton" type="button" onclick="openBackupModal()" aria-label="Configuración" aria-haspopup="dialog" class="relative w-11 h-11 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 3h4l.7 2.4 2 .9 2.2-1.1 2.8 2.8-1.1 2.2.9 2L24 13v3l-2.5.7-.9 2 1.1 2.2-2.8 2.8-2.2-1.1-2 .9L14 26h-4l-.7-2.5-2-.9-2.2 1.1-2.8-2.8 1.1-2.2-.9-2L0 16v-3l2.5-.8.9-2-1.1-2.2 2.8-2.8 2.2 1.1 2-.9L10 3Z" transform="translate(2 0) scale(.83)" />
+              <circle cx="12" cy="12" r="3" />
             </svg>
+            <span id="settingsUpdateDot" aria-hidden="true" hidden class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] ring-2 ring-[#F2F2F7] dark:ring-black"></span>
           </button>
         </div>
       </div>
@@ -282,7 +279,7 @@
   </header>
 
   <!-- Pantallas: Inicio / Enlaces -->
-  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-28">
+  <main id="appContent" class="flex-1 max-w-lg w-full mx-auto px-4 pt-4">
     <!-- PANTALLA INICIO -->
     <section id="screenHome" class="app-screen" role="tabpanel" aria-labelledby="tabHome">
     <!-- PWA: sugerencia de instalación (solo Safari iOS, fuera de modo app) -->
@@ -306,10 +303,11 @@
             </svg>
           </div>
           <div>
-            <h2 class="text-[15px] font-semibold text-black dark:text-white">Instala Links en tu iPhone</h2>
+            <h2 class="text-[15px] font-semibold text-black dark:text-white">Añade TuckLink a tu pantalla de inicio</h2>
             <p class="text-[13px] text-[#8E8E93] leading-snug mt-0.5">
               Toca <span class="text-[#007AFF] dark:text-[#0A84FF] font-medium">Compartir</span> en Safari y elige
-              <span class="text-black dark:text-white font-medium">Añadir a pantalla de inicio</span>.
+              <span class="text-black dark:text-white font-medium">Añadir a pantalla de inicio</span>. Si aparece
+              <span class="text-black dark:text-white font-medium">Abrir como app web</span>, actívalo y toca Añadir.
             </p>
           </div>
         </div>
@@ -403,31 +401,41 @@
     </div>
   </div>
 
-  <!-- HOJA MODAL ESTILO iOS (ACTION SHEET): Respaldo y App Nativa -->
-  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-[#F2F2F7] dark:bg-[#1C1C1E] w-full max-w-lg rounded-t-[24px] sm:rounded-[24px] p-5 pb-8 shadow-2xl animate-ios-sheet">
-      <!-- Indicador superior tipo iPhone -->
+  <dialog id="backupModal" aria-labelledby="settingsHeading" class="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-lg overflow-y-auto bg-[#F2F2F7] dark:bg-[#1C1C1E] text-black dark:text-white rounded-t-[24px] p-5 shadow-2xl sm:inset-y-0 sm:m-auto sm:rounded-[24px] animate-ios-sheet">
       <div class="w-9 h-1 rounded-full bg-black/20 dark:bg-white/20 mx-auto mb-4 sm:hidden"></div>
 
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-[20px] font-bold text-black dark:text-white">Datos y App</h2>
-        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[#8E8E93]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        <h2 id="settingsHeading" class="text-[22px] font-bold">Configuración</h2>
+        <button type="button" onclick="closeBackupModal()" aria-label="Cerrar configuración" autofocus class="w-11 h-11 rounded-full bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[#6D6D73] dark:text-[#AEAEB2]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <!-- Grupo estilo Ajustes de iOS -->
+      <h3 class="px-1 mb-2 text-[13px] font-semibold text-[#6D6D73] dark:text-[#AEAEB2]">Actualizaciones</h3>
+      <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] p-4 mb-4">
+        <div class="flex justify-between gap-3 text-[15px] font-medium">
+          <span>Versión en uso</span>
+          <span id="pwaVersion" class="font-mono text-[13px] text-[#6D6D73] dark:text-[#AEAEB2]">—</span>
+        </div>
+        <p id="pwaUpdateStatus" role="status" class="mt-1.5 text-[13px] text-[#6D6D73] dark:text-[#AEAEB2]">Comprobando disponibilidad…</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button id="pwaCheck" type="button" hidden class="min-h-[44px] px-3 rounded-[12px] bg-[#F2F2F7] dark:bg-black/30 text-[#005AC7] dark:text-[#59A9FF] text-[14px] font-semibold disabled:opacity-50 ios-press">Buscar actualizaciones</button>
+          <button id="pwaApply" type="button" hidden class="min-h-[44px] px-4 rounded-[12px] bg-[#0066D6] text-white text-[14px] font-semibold disabled:opacity-50 ios-press">Actualizar</button>
+        </div>
+      </div>
+
+      <h3 class="px-1 mb-2 text-[13px] font-semibold text-[#6D6D73] dark:text-[#AEAEB2]">Respaldo</h3>
       <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden mb-4">
         <button onclick="exportData()" class="w-full px-4 py-3.5 text-left text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-between active:bg-black/5 dark:active:bg-white/5 transition">
           <span>Exportar copia (.JSON)</span>
           <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         </button>
 
-        <label class="w-full px-4 py-3.5 text-left text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-between active:bg-black/5 dark:active:bg-white/5 transition cursor-pointer">
+        <button type="button" onclick="document.getElementById('backupFile').click()" class="w-full px-4 py-3.5 text-left text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-between active:bg-black/5 dark:active:bg-white/5 transition">
           <span>Restaurar copia (.JSON)</span>
           <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <input type="file" accept=".json" onchange="importData(event)" class="hidden">
-        </label>
+        </button>
+        <input id="backupFile" type="file" accept=".json,application/json" onchange="importData(event)" hidden>
       </div>
 
       <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] p-4">
@@ -435,8 +443,7 @@
           <strong class="text-black dark:text-white">Instalar en tu pantalla de inicio:</strong> Toca el botón <span class="text-[#007AFF] dark:text-[#0A84FF] font-medium">Compartir</span> en Safari o el menú en Chrome y selecciona <span class="text-black dark:text-white font-medium">"Añadir a pantalla de inicio"</span>.
         </p>
       </div>
-    </div>
-  </div>
+  </dialog>
 
   <!-- HOJA MODAL ESTILO iOS: Editar enlace -->
   <div id="editLinkModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="editLinkHeading">
@@ -856,7 +863,7 @@
       document.getElementById('screenLinks').classList.toggle('hidden', isHome);
       document.getElementById('homeTools').classList.toggle('hidden', !isHome);
 
-      document.getElementById('pageTitle').textContent = isHome ? 'Links' : 'Enlaces';
+      document.getElementById('pageTitle').textContent = isHome ? 'TuckLink' : 'Enlaces';
 
       const backRow = document.getElementById('headerBackRow');
       if (backRow) backRow.style.display = isHome ? 'none' : 'flex';
@@ -971,11 +978,18 @@
       if (btn) btn.focus();
     });
 
+    function faviconHtml(domain, fallback) {
+      const fallbackIcon = `<span class="${navigator.onLine ? 'hidden ' : ''}text-sm" aria-hidden="true">${escapeHtml(fallback)}</span>`;
+      if (!navigator.onLine) return fallbackIcon;
+
+      const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      return `<img src="${url}" alt="" class="w-5 h-5 object-contain" onerror="this.hidden=true; this.nextElementSibling.classList.remove('hidden');">${fallbackIcon}`;
+    }
+
     function createLinkRowHtml(item) {
       const topic = topics.find(t => t.id === item.topicId) || { name: 'General', emoji: '📌' };
       const domain = getDomain(item.url);
       const displayTitle = item.title || domain;
-      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
       const timeFormatted = new Date(item.createdAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
       const exactDate = new Date(item.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 
@@ -984,8 +998,7 @@
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 flex items-center gap-3 pr-2">
             <!-- Icono App Estilo iOS -->
             <div class="w-10 h-10 rounded-[11px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
-              <img src="${faviconUrl}" alt="" class="w-5 h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-              <span class="hidden text-sm">🔗</span>
+              ${faviconHtml(domain, '🔗')}
             </div>
 
             <div class="flex-1 min-w-0">
@@ -1046,11 +1059,12 @@
 
     // Respaldo
     function openBackupModal() {
-      document.getElementById('backupModal').classList.remove('hidden');
+      document.getElementById('backupModal').showModal();
+      document.dispatchEvent(new Event('tucklink:settings-open'));
     }
 
     function closeBackupModal() {
-      document.getElementById('backupModal').classList.add('hidden');
+      document.getElementById('backupModal').close();
     }
 
     function exportData() {
@@ -1068,6 +1082,7 @@
     function importData(event) {
       const file = event.target.files[0];
       if (!file) return;
+      event.target.value = '';
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
@@ -1699,7 +1714,6 @@
       const source = SEARCH_SOURCES[item.source] || SEARCH_SOURCES.local;
       const saved = item.source !== 'local' && isUrlSaved(item.url);
       const domain = getDomain(item.url);
-      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
       const meta = [source.label, item.meta].filter(Boolean).join(' · ');
 
       searchResultsIndex.set(item.id, item);
@@ -1708,8 +1722,7 @@
         <div data-result-row="${escapeHtml(item.id)}" class="flex items-start gap-2 px-3.5 py-3 transition active:bg-black/[0.03] dark:active:bg-white/[0.04]">
           <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 flex items-start gap-3">
             <div class="w-9 h-9 rounded-[10px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
-              <img src="${favicon}" alt="" class="w-5 h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-              <span class="hidden text-[15px]">${source.emoji}</span>
+              ${faviconHtml(domain, source.emoji)}
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-[15px] font-semibold leading-snug line-clamp-2 text-black dark:text-white">${highlightText(item.title, query)}</p>
@@ -2140,43 +2153,15 @@
     }
   </script>
 
-  <!-- PWA: service worker para funcionar sin conexión -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      if (location.protocol === 'https:' || isLocal) {
-        const hadController = !!navigator.serviceWorker.controller;
-        let reloadingForUpdate = false;
-
-        // Cuando el service worker se actualiza, recarga una vez para
-        // estrenar el HTML nuevo (evita quedarse con una versión vieja).
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (!hadController || reloadingForUpdate) return;
-          reloadingForUpdate = true;
-          window.location.reload();
-        });
-
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').then((reg) => {
-            reg.update().catch(() => {});
-          }).catch((err) => {
-            console.warn('[sw] No se pudo registrar el service worker.', err);
-          });
-        });
-      }
-    }
-  </script>
-
   <!-- Motion (motion.dev): animaciones con física tipo iOS -->
   <script type="module">
-    // Se carga aparte: si el CDN falla o el usuario prefiere menos movimiento,
-    // la app sigue funcionando exactamente igual (sin animaciones).
+    // La interfaz también funciona si el módulo no se carga.
     (async () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       let animate, stagger;
       try {
-        const motion = await import('https://cdn.jsdelivr.net/npm/motion@12/+esm');
+        const motion = await import('./motion.js');
         animate = motion.animate;
         stagger = motion.stagger;
       } catch (err) {
@@ -2245,34 +2230,6 @@
           duration: 0.22,
           ease: APPLE_EASE
         }).finished.then(finish, finish);
-      };
-
-      // --- Hoja modal (Respaldo): spring desde abajo ---
-      const backupOverlay = $('backupModal');
-      const backupSheet = backupOverlay.firstElementChild;
-      const originalOpenBackup = window.openBackupModal;
-      const originalCloseBackup = window.closeBackupModal;
-
-      window.openBackupModal = function () {
-        backupSheet.classList.remove('animate-ios-sheet');
-        originalOpenBackup();
-        backupOverlay.style.opacity = '0';
-        animate(backupOverlay, { opacity: 1 }, { duration: 0.2, ease: 'easeOut' });
-        animate(backupSheet, { y: ['100%', '0%'] }, {
-          type: 'spring', stiffness: 300, damping: 32, mass: 0.9
-        });
-      };
-
-      window.closeBackupModal = function () {
-        animate(backupSheet, { y: '100%' }, { duration: 0.26, ease: APPLE_EASE });
-        animate(backupOverlay, { opacity: 0 }, { duration: 0.26, ease: APPLE_EASE })
-          .finished.then(() => {
-            originalCloseBackup();
-            requestAnimationFrame(() => {
-              backupOverlay.style.opacity = '';
-              backupSheet.style.transform = '';
-            });
-          }, () => {});
       };
 
       // --- Alerta "Nuevo tema": escala con spring ---

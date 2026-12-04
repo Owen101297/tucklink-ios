@@ -1,5 +1,11 @@
 .DS_Store
 Thumbs.db
+node_modules/
+web-build/
+dist/
+/*.ipa
+/sideloadlydaemon.log
+/.vercel/
 
 # XcodeGen / Xcode
 ios/TuckLink.xcodeproj/
