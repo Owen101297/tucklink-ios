@@ -1,50 +1,54 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitución de Links (TuckLink)
 
-## Core Principles
+Aplicación PWA de una sola página para guardar y organizar enlaces por tema, con interfaz estilo iOS.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## Principios fundamentales
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. Vanilla y sin build
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+La app es un único HTML con CSS/JS embebidos, más `manifest.json`, `sw.js` e iconos. No se introducen bundlers, frameworks, transpiladores ni pasos de compilación. Toda dependencia nueva debe justificarse en el plan y, por defecto, se resuelve con la plataforma web nativa. Si una librería externa se usa, debe cargarse de forma tolerante a fallos: si no carga, la app sigue siendo funcional.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Compatibilidad de datos y respaldo (NO NEGOCIABLE)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Las claves `tucklink_items_v1` y `tucklink_topics_v1` de `localStorage` y el formato del respaldo JSON (`{ app, exportedAt, topics, links }`) son un contrato público. No se renombran ni se cambia su forma sin una migración que lea datos existentes y una ruta de vuelta. Los respaldos antiguos deben seguir restaurándose. Todo cambio de esquema incluye prueba de importar un respaldo previo y de exportar/importar en ida y vuelta.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. Fidelidad a las Human Interface Guidelines de Apple
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+La interfaz imita iOS de forma deliberada: tipografía del sistema, `ios-glass`, hojas modales que suben desde abajo, listas agrupadas, springs de Apple y toasts tipo Dynamic Island. Se mantienen las convenciones existentes y los tokens de color (`#007AFF`, `#F2F2F7`, `#1C1C1E`, etc.). Se respeta `prefers-reduced-motion: reduce` desactivando animaciones, y el resultado debe verse correcto en modo claro y oscuro.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. Accesibilidad WCAG 2.2 AA
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Todo control es accesible por teclado y tiene nombre accesible (`aria-label` en botones con solo icono). Los modales declaran `aria-modal`, atrapan el foco y lo devuelven al elemento que los abrió; `Escape` cierra. Los mensajes de estado (toast) se anuncian con `aria-live`. El contraste de texto cumple AA y ningún estado depende solo del color.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### V. Offline real y versionado del service worker
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+`sw.js` precachea el shell y las dependencias remotas necesarias. Cada cambio que altere HTML, manifest, iconos o dependencias precacheadas incrementa `VERSION` en `sw.js` en el mismo commit. El registro del service worker solo ocurre en HTTPS o localhost. Ningún cambio puede dejar la app inutilizable sin red.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### VI. Seguridad en el renderizado
+
+Todo dato de usuario (títulos, nombres de tema, URLs) se escapa con `escapeHtml` antes de entrar al DOM. No se interpola texto de usuario en atributos inline (`onclick`, `href`) salvo identificadores generados por la app (`link_*`, `topic_*`). Las URLs externas se abren con `rel="noopener noreferrer"`.
+
+### VII. Verificación en navegador real
+
+Ningún cambio se considera terminado sin probarlo en un navegador: flujo principal, recarga (persistencia), modo oscuro, viewport de 320px y 390px, y `prefers-reduced-motion`. Cuando aplique, se usa Playwright para comprobar DOM, consola y red. No se aceptan "funciona en teoría".
+
+## Restricciones adicionales
+
+- **Stack fijo**: HTML + Tailwind (CDN) + Motion (CDN) + Service Worker. Sin backend, sin cuentas, sin sincronización remota. Los datos viven en el dispositivo.
+- **Idioma**: interfaz y textos en español (`es`), fechas y horas con locale `es-CO`.
+- **Plataforma objetivo**: Safari iOS instalada como PWA y navegadores de escritorio modernos.
+- **Sin telemetría** ni recursos de terceros más allá de Tailwind, Motion y el servicio de favicons de Google (ya en uso).
+- **Tamaño**: se prefiere claridad sobre abstracción; si una función supera ~60 líneas o el HTML se vuelve difícil de seguir, se justifica en el plan.
+
+## Flujo de desarrollo
+
+1. Especificación → plan → tareas → implementación → convergencia, con revisión humana entre fases.
+2. Commits atómicos y en español; el baseline y los artefactos de Spec Kit se versionan.
+3. Cada feature documenta sus criterios de aceptación y cómo se verificaron.
+4. Antes de cerrar: consola sin errores, sin regresiones en guardar/borrar/filtrar/respaldar y `VERSION` actualizada si aplica.
+
+## Gobernanza
+
+Esta constitución prevalece sobre prácticas por defecto y sobre la plantilla de Spec Kit. Las enmiendas se documentan en este archivo, actualizan la versión y la fecha, y requieren justificación explícita. Toda revisión verifica el cumplimiento de los principios I–VII; una violación debe corregirse o registrarse como excepción aprobada en el plan de la feature.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
