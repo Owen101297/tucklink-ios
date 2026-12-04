@@ -121,7 +121,7 @@ struct LinkEditorSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Guardar", action: save)
-                        .fontWeight(.semibold)
+                        .font(.system(size: 17, weight: .semibold))
                         .disabled(!isEditing && urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

@@ -280,7 +280,7 @@ struct AddTopicSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Crear", action: create)
-                        .fontWeight(.semibold)
+                        .font(.system(size: 17, weight: .semibold))
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
