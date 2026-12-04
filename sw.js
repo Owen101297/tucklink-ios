@@ -1,100 +1,60 @@
-/* Service worker de Links — app instalable y offline.
-   Sube VERSION cada vez que cambies el HTML, el manifest o los iconos. */
-const VERSION = 'tucklink-v5';
-
-const SHELL = [
-  './tucklink_estilo_apple_ios.html',
-  './manifest.json',
-  './icons/icon-152.png',
-  './icons/icon-167.png',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-1024.png',
-  './icons/icon-maskable-512.png',
-];
-
-/* Dependencias externas que la app necesita para verse igual sin conexión. */
-const REMOTE = [
-  new URL('https://cdn.tailwindcss.com/').href,
-  new URL('https://cdn.jsdelivr.net/npm/motion@12/+esm').href,
-];
-
-const CROSS_ORIGIN_CACHEABLE = new Set([
-  'https://cdn.tailwindcss.com',
-  'https://cdn.jsdelivr.net',
-  'https://www.google.com',
+// La compilación web inserta la revisión y las rutas que deben funcionar sin conexión.
+const REVISION = '__REVISION__';
+const CACHE = 'tucklink-web-' + REVISION;
+const SHELL = ['__APP_SHELL__'];
+const scope = self.registration.scope;
+const assets = new Set(SHELL.map((path) => new URL(path, scope).href));
+const pages = new Map([
+  [new URL('./', scope).pathname, './index.html'],
+  [new URL('./index.html', scope).pathname, './index.html'],
+  [new URL('./tucklink_estilo_apple_ios.html', scope).pathname, './tucklink_estilo_apple_ios.html'],
 ]);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(VERSION);
-
-    const local = SHELL.map(async (url) => {
-      const res = await fetch(url, { cache: 'reload' });
-      if (res.ok) await cache.put(url, res);
-    });
-
-    const remote = REMOTE.map(async (url) => {
-      const res = await fetch(new Request(url, { mode: 'cors' }));
-      if (res.ok) await cache.put(url, res);
-    });
-
-    await Promise.allSettled([...local, ...remote]);
-    await self.skipWaiting();
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL.map((path) => new Request(new URL(path, scope), { cache: 'reload' })));
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'GET_REVISION') {
+    event.ports[0]?.postMessage(REVISION);
+  } else if (event.data?.type === 'ACTIVATE_UPDATE') {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key)));
+    const oldCaches = keys.filter((key) => key !== CACHE && (
+      key.startsWith('tucklink-web-') || /^tucklink-v\d+$/.test(key)
+    ));
+    await Promise.all(oldCaches.map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  const url = new URL(req.url);
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-  const sameOrigin = url.origin === self.location.origin;
-  if (!sameOrigin && !CROSS_ORIGIN_CACHEABLE.has(url.origin)) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(req));
-  } else {
-    event.respondWith(staleWhileRevalidate(req));
+  if (request.mode === 'navigate' && pages.has(url.pathname)) {
+    event.respondWith(loadPage(request, pages.get(url.pathname)));
+  } else if (assets.has(url.href)) {
+    event.respondWith(loadAsset(request));
   }
 });
 
-async function networkFirst(req) {
-  const cache = await caches.open(VERSION);
-  try {
-    // no-store: salta la caché HTTP del navegador. Sin esto, tras publicar
-    // una versión nueva el móvil podía seguir recibiendo el HTML antiguo.
-    const res = await fetch(req, { cache: 'no-store' });
-    if (res.ok) await cache.put(req, res.clone());
-    return res;
-  } catch (err) {
-    return (await cache.match(req, { ignoreSearch: true }))
-      || (await cache.match(SHELL[0]))
-      || Response.error();
-  }
+async function loadPage(request, fallback) {
+  const cache = await caches.open(CACHE);
+  // La versión activa conserva su HTML hasta que se active otra compilación.
+  return (await cache.match(fallback)) || fetch(request, { cache: 'no-store' });
 }
 
-async function staleWhileRevalidate(req) {
-  const cache = await caches.open(VERSION);
-  const cached = await cache.match(req);
-
-  const network = fetch(req)
-    .then(async (res) => {
-      if (res.ok || res.type === 'opaque') await cache.put(req, res.clone());
-      return res;
-    })
-    .catch(() => null);
-
-  return cached || (await network) || Response.error();
+async function loadAsset(request) {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(request)) || fetch(request);
 }
