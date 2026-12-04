@@ -116,10 +116,83 @@
       left: 50%;
       transform: translateX(-50%);
     }
+    /* Buscador: hoja a pantalla completa con altura dinámica (teclado iOS) */
+    #searchOverlay {
+      height: 100vh;
+      height: 100dvh;
+    }
+    /* Quita la "x" nativa de WebKit: usamos la nuestra */
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-hit {
+      background: rgba(255, 214, 10, 0.45);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    /* Cambio de pantalla (Inicio / Enlaces) */
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .animate-screen-in {
+      animation: screenIn 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    /* Tab bar inferior estilo iOS */
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 4px 0 2px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #8E8E93;
+      transition: color 0.18s ease;
+    }
+    .tab-item.is-active { color: #007AFF; }
+    @media (prefers-color-scheme: dark) {
+      .tab-item.is-active { color: #0A84FF; }
+    }
+    .tab-item:active { opacity: 0.6; }
+    /* Barra inferior: estilos críticos propios para no depender de Tailwind.
+       Si el CDN no carga, la barra sigue fija abajo y visible. */
+    #tabBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+      background-color: rgba(242, 242, 247, 0.94);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 -1px 12px rgba(0, 0, 0, 0.04);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      transform: translate3d(0, 0, 0);
+    }
+    @media (prefers-color-scheme: dark) {
+      #tabBar {
+        background-color: rgba(0, 0, 0, 0.92);
+        border-top-color: rgba(255, 255, 255, 0.12);
+        box-shadow: none;
+      }
+    }
     /* Respeta la preferencia de movimiento reducido del sistema */
     @media (prefers-reduced-motion: reduce) {
       .animate-ios-sheet { animation: none; }
       .animate-ios-sheet-out { animation: none; }
+      .animate-screen-in { animation: none; }
       .ios-press:active { transform: none; }
     }
   </style>
@@ -129,21 +202,41 @@
   <!-- Barra de Navegación Superior Estilo iOS -->
   <header class="sticky top-0 z-30 ios-glass bg-[#F2F2F7]/85 dark:bg-black/80 border-b border-black/[0.08] dark:border-white/[0.12] px-4 pt-3 pb-3">
     <div class="max-w-lg mx-auto">
-      <!-- Título Grande Estilo Apple -->
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h1 class="text-[28px] font-bold tracking-tight leading-none text-black dark:text-white">Links</h1>
-          <p id="statsText" class="text-[13px] font-medium text-[#8E8E93] mt-1">0 guardados</p>
-        </div>
-
-        <button onclick="openBackupModal()" aria-label="Opciones y respaldo" class="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+      <!-- Volver a Inicio (solo en la pantalla Enlaces) -->
+      <div id="headerBackRow" style="display:none" class="items-center mb-1">
+        <button type="button" onclick="goHome()" aria-label="Volver a Inicio"
+          class="flex items-center gap-0.5 -ml-2 pl-1 pr-2 min-h-[44px] rounded-full text-[#007AFF] dark:text-[#0A84FF] ios-press">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
+          <span class="text-[17px] font-normal">Inicio</span>
         </button>
       </div>
 
+      <!-- Título Grande Estilo Apple -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 id="pageTitle" class="text-[28px] font-bold tracking-tight leading-none text-black dark:text-white">Links</h1>
+          <p id="statsText" class="text-[13px] font-medium text-[#8E8E93] mt-1">0 guardados</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openSearch()" aria-label="Buscar en enlaces y en la red" class="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </button>
+
+          <button onclick="openBackupModal()" aria-label="Opciones y respaldo" class="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <!-- Tarjeta Principal de Guardado Rápido (Pegar y Guardar) -->
+      <div id="homeTools">
       <form onsubmit="quickSaveLink(event)" class="bg-white dark:bg-[#1C1C1E] rounded-[18px] p-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none border border-black/[0.04] dark:border-white/[0.06]">
         <div class="flex items-center gap-2">
           <!-- Campo estilo barra iOS -->
@@ -184,16 +277,14 @@
           <!-- Renderizado dinámico -->
         </div>
       </form>
-
-      <!-- Barra Segmented / Filtros por Tema -->
-      <div id="topicsBar" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <!-- Renderizado dinámico -->
       </div>
     </div>
   </header>
 
-  <!-- Lista Principal Estilo iOS Grouped Table View -->
-  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-16">
+  <!-- Pantallas: Inicio / Enlaces -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-28">
+    <!-- PANTALLA INICIO -->
+    <section id="screenHome" class="app-screen" role="tabpanel" aria-labelledby="tabHome">
     <!-- PWA: sugerencia de instalación (solo Safari iOS, fuera de modo app) -->
     <div id="installCard" class="hidden mb-4">
       <div class="relative bg-white dark:bg-[#1C1C1E] rounded-[18px] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none border border-black/[0.04] dark:border-white/[0.06]">
@@ -225,10 +316,33 @@
       </div>
     </div>
 
-    <div id="linksContainer" class="space-y-6"></div>
+    <!-- Recientes (5 últimos) -->
+    <div class="mt-5">
+      <div class="flex items-center justify-between px-3 mb-1.5">
+        <h2 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93]">Recientes</h2>
+        <button type="button" id="homeSeeAll" onclick="setTab('links')" class="text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF] ios-press">Ver todos</button>
+      </div>
+      <div id="homeRecentContainer" class="space-y-4"></div>
 
-    <!-- Estado Vacío Estilo Apple -->
-    <div id="emptyState" class="hidden text-center py-20 px-6">
+      <div id="homeEmpty" class="hidden text-center py-10 px-6">
+        <div class="w-14 h-14 mx-auto rounded-[16px] bg-white dark:bg-[#1C1C1E] shadow-sm flex items-center justify-center text-[#8E8E93] mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+          </svg>
+        </div>
+        <p class="text-[14px] text-[#8E8E93] leading-snug max-w-[250px] mx-auto">
+          Pega un enlace arriba y toca <strong class="text-black dark:text-white font-semibold">Guardar</strong> para empezar.
+        </p>
+      </div>
+    </div>
+    </section>
+
+    <!-- PANTALLA ENLACES -->
+    <section id="screenLinks" class="app-screen hidden" role="tabpanel" aria-labelledby="tabLinks">
+      <div id="linksContainer" class="space-y-6"></div>
+
+      <!-- Estado Vacío Estilo Apple -->
+      <div id="emptyState" class="hidden text-center py-20 px-6">
       <div class="w-16 h-16 mx-auto rounded-[18px] bg-white dark:bg-[#1C1C1E] shadow-sm flex items-center justify-center text-[#8E8E93] mb-3.5">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
@@ -236,10 +350,31 @@
       </div>
       <h3 class="text-[17px] font-semibold text-black dark:text-white">Sin enlaces</h3>
       <p class="text-[14px] text-[#8E8E93] mt-1 max-w-[250px] mx-auto leading-snug">
-        Toca <strong>Pegar</strong> arriba y luego <strong>Guardar</strong> para organizarlos por fecha y tema.
+        Ve a <strong class="text-black dark:text-white font-semibold">Inicio</strong>, pega un enlace y toca <strong class="text-black dark:text-white font-semibold">Guardar</strong>.
       </p>
     </div>
+    </section>
   </main>
+
+  <!-- Barra de pestañas inferior -->
+  <nav id="tabBar" class="fixed inset-x-0 bottom-0 z-40 ios-glass bg-[#F2F2F7]/90 dark:bg-black/90 border-t border-black/[0.08] dark:border-white/[0.12]" aria-label="Navegación principal">
+    <div class="max-w-lg mx-auto grid grid-cols-2 px-8 pt-1.5 pb-1" role="tablist" aria-label="Pantallas">
+      <button id="tabHome" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="screenHome" tabindex="0" onclick="goHome()" class="tab-item is-active">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20a1 1 0 001 1h3.5v-5.5h4.5V21h3.5a1 1 0 001-1V9.75" />
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <button id="tabLinks" type="button" role="tab" data-tab="links" aria-selected="false" aria-controls="screenLinks" tabindex="-1" onclick="setTab('links')" class="tab-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+        </svg>
+        <span>Enlaces</span>
+      </button>
+    </div>
+  </nav>
+
+  <p id="tabStatus" role="status" aria-live="polite" class="sr-only"></p>
 
   <!-- MODAL ESTILO ALERTA APPLE: Nuevo Tema -->
   <div id="topicModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-6">
@@ -351,8 +486,55 @@
     </div>
   </div>
 
+  <!-- BUSCADOR: hoja a pantalla completa (tus enlaces + red) -->
+  <div id="searchOverlay" class="fixed inset-0 z-[60] hidden bg-[#F2F2F7] dark:bg-black" role="dialog" aria-modal="true" aria-labelledby="searchHeading">
+    <div id="searchPanel" class="max-w-lg mx-auto h-full flex flex-col">
+      <div class="shrink-0 ios-glass bg-[#F2F2F7]/95 dark:bg-black/95 border-b border-black/[0.08] dark:border-white/[0.12] px-4 pb-3" style="padding-top: calc(env(safe-area-inset-top) + 12px);">
+        <h2 id="searchHeading" class="sr-only">Buscar</h2>
+
+        <div class="flex items-center gap-2">
+          <div class="flex-1 flex items-center bg-[#E5E5EA] dark:bg-[#1C1C1E] rounded-[12px] px-3 py-2">
+            <svg class="w-4 h-4 text-[#8E8E93] mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Buscar en enlaces y en la red"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              aria-label="Buscar en mis enlaces y en la red"
+              class="w-full min-w-0 bg-transparent text-[16px] text-black dark:text-white placeholder-[#8E8E93] focus:outline-none"
+            >
+            <button
+              type="button"
+              id="searchClearBtn"
+              onclick="clearSearch()"
+              aria-label="Limpiar búsqueda"
+              class="hidden w-7 h-7 -mr-1 rounded-full items-center justify-center text-[#8E8E93] active:scale-95 transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <button type="button" onclick="closeSearch()" class="shrink-0 px-1 py-2 text-[16px] font-medium text-[#007AFF] dark:text-[#0A84FF] ios-press">Cancelar</button>
+        </div>
+
+        <div id="searchSourceChips" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="searchBody" class="flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-10">
+        <p id="searchStatus" role="status" aria-live="polite" class="sr-only"></p>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Píldora Notificación Estilo Dynamic Island -->
-  <div id="toast" role="status" aria-live="polite" class="fixed top-3 z-50 hidden px-4 py-2 rounded-full bg-black/90 dark:bg-[#2C2C2E]/95 ios-glass text-white text-[13px] font-medium shadow-xl flex items-center gap-2">
+  <div id="toast" role="status" aria-live="polite" class="fixed top-3 z-[70] hidden px-4 py-2 rounded-full bg-black/90 dark:bg-[#2C2C2E]/95 ios-glass text-white text-[13px] font-medium shadow-xl flex items-center gap-2">
     <span id="toastDot" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
     <span id="toastMsg">Guardado</span>
   </div>
@@ -373,7 +555,31 @@
     let links = [];
     let topics = [];
     let selectedSaveTopic = 'general';
-    let activeTopicFilter = 'all';
+    let activeTab = 'home';
+    const tabScroll = { home: 0, links: 0 };
+
+    // --- Buscador: estado ---
+    const SEARCH_MIN_CHARS = 2;
+    const SEARCH_DEBOUNCE_MS = 350;
+    const SEARCH_TIMEOUT_MS = 8000;
+    const SEARCH_MAX_PER_SOURCE = 6;
+    const SEARCH_CACHE_LIMIT = 120;
+    const NETWORK_SOURCE_IDS = ['github', 'hn', 'stack', 'wiki'];
+    const SEARCH_CACHE = new Map();   // "fuente|consulta normalizada" -> resultados
+    const SEARCH_ABORTS = new Map();  // fuente -> AbortController en curso
+    let searchQuery = '';
+    let searchSource = 'all';
+    let searchDebounceTimer = null;
+    let searchToken = 0;
+    let searchLastFocus = null;
+    let searchResultsIndex = new Map();
+    const searchState = {
+      local: [],
+      github: { status: 'idle', items: [], error: '' },
+      hn: { status: 'idle', items: [], error: '' },
+      stack: { status: 'idle', items: [], error: '' },
+      wiki: { status: 'idle', items: [], error: '' }
+    };
 
     // --- PWA: detección de iOS y modo aplicación ---
     const INSTALL_DISMISS_KEY = 'tucklink_install_dismissed_v1';
@@ -421,11 +627,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      activeTab = tabFromLocation(); // permite abrir directo con #enlaces
       loadFromStorage();
       checkSharedUrlParams();
       renderQuickTopicSelector();
-      renderTopicsBar();
       renderLinks();
+      applyTab();
+      syncHistory(activeTab, true); // fija el estado base sin añadir pasos
       initInstallCard();
     });
 
@@ -543,7 +751,6 @@
 
       saveToStorage();
       input.value = '';
-      renderTopicsBar();
       renderLinks();
       showToast('Link guardado');
     }
@@ -569,95 +776,200 @@
       selectedSaveTopic = newId;
       closeTopicModal();
       renderQuickTopicSelector();
-      renderTopicsBar();
       showToast(`Tema "${name}" creado`);
     }
 
-    // Barra de filtros por tema
-    function renderTopicsBar() {
-      const bar = document.getElementById('topicsBar');
-      const allActive = activeTopicFilter === 'all';
+    // --- Navegación entre pantallas (Inicio / Enlaces) ---
+    // El historial se mantiene sincronizado para que el botón/gesto Atrás
+    // vuelva a Inicio en vez de sacarte de la app.
+    let historyCanGoBack = false;
 
-      let html = `
-        <button onclick="setTopicFilter('all')" class="shrink-0 px-3 py-1 rounded-full text-[13px] font-semibold transition ios-press ${
-          allActive
-            ? 'bg-black dark:bg-white text-white dark:text-black'
-            : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/70 dark:text-white/70'
-        }">
-          Todos (${links.length})
-        </button>
-      `;
-
-      topics.forEach(topic => {
-        const count = links.filter(l => l.topicId === topic.id).length;
-        if (count === 0 && activeTopicFilter !== topic.id) return;
-        const isActive = activeTopicFilter === topic.id;
-        html += `
-          <button onclick="setTopicFilter('${topic.id}')" class="shrink-0 px-3 py-1 rounded-full text-[13px] font-medium flex items-center gap-1 transition ios-press ${
-            isActive
-              ? 'bg-black dark:bg-white text-white dark:text-black font-semibold'
-              : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/80 dark:text-white/80'
-          }">
-            <span>${escapeHtml(topic.emoji)}</span>
-            <span>${escapeHtml(topic.name)}</span>
-            <span class="text-[11px] opacity-60">${count}</span>
-          </button>
-        `;
-      });
-
-      bar.innerHTML = html;
+    function tabFromLocation() {
+      return location.hash === '#enlaces' ? 'links' : 'home';
     }
 
-    function setTopicFilter(topicId) {
-      activeTopicFilter = topicId;
-      renderTopicsBar();
-      renderLinks();
+    function syncHistory(tab, replace = false) {
+      const hash = tab === 'links' ? '#enlaces' : '#inicio';
+      try {
+        if (replace) history.replaceState({ tab }, '', hash);
+        else history.pushState({ tab }, '', hash);
+      } catch (e) {
+        // En file:// algunos navegadores bloquean pushState; la app sigue funcionando.
+      }
+    }
+
+    function setTab(tab, opts = {}) {
+      if (tab !== 'home' && tab !== 'links') return;
+
+      // Tocar la pestaña activa vuelve arriba, como en iOS.
+      if (tab === activeTab) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!opts.fromHistory) syncHistory(tab, true);
+        return;
+      }
+
+      tabScroll[activeTab] = window.scrollY;
+      activeTab = tab;
+      applyTab();
+
+      if (!opts.fromHistory) {
+        if (tab === 'links') {
+          syncHistory('links');
+          historyCanGoBack = true;
+        } else {
+          syncHistory('home', true);
+          historyCanGoBack = false;
+        }
+      }
+
+      const target = tabScroll[tab] || 0;
+      requestAnimationFrame(() => window.scrollTo({ top: target, behavior: 'auto' }));
+    }
+
+    function goHome() {
+      if (activeTab === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (historyCanGoBack) {
+        history.back();
+      } else {
+        setTab('home');
+      }
+    }
+
+    function handleLocationChange() {
+      const tab = tabFromLocation();
+      if (tab === activeTab) return;
+      historyCanGoBack = false;
+      setTab(tab, { fromHistory: true });
+    }
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+
+    function applyTab() {
+      const isHome = activeTab === 'home';
+
+      document.getElementById('screenHome').classList.toggle('hidden', !isHome);
+      document.getElementById('screenLinks').classList.toggle('hidden', isHome);
+      document.getElementById('homeTools').classList.toggle('hidden', !isHome);
+
+      document.getElementById('pageTitle').textContent = isHome ? 'Links' : 'Enlaces';
+
+      const backRow = document.getElementById('headerBackRow');
+      if (backRow) backRow.style.display = isHome ? 'none' : 'flex';
+
+      updateStatsText();
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        const on = btn.dataset.tab === activeTab;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+
+      const panel = isHome ? document.getElementById('screenHome') : document.getElementById('screenLinks');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.classList.remove('animate-screen-in');
+        void panel.offsetWidth;
+        panel.classList.add('animate-screen-in');
+      }
+
+      const status = document.getElementById('tabStatus');
+      if (status) status.textContent = isHome ? 'Pantalla Inicio' : 'Pantalla Enlaces';
+    }
+
+    function updateStatsText() {
+      const el = document.getElementById('statsText');
+      if (!el) return;
+
+      if (activeTab === 'home') {
+        el.textContent = `${links.length} ${links.length === 1 ? 'guardado' : 'guardados'}`;
+        return;
+      }
+
+      const totalTopics = topics.length;
+      el.textContent = `${links.length} ${links.length === 1 ? 'enlace' : 'enlaces'} · ${totalTopics} ${totalTopics === 1 ? 'tema' : 'temas'}`;
     }
 
     // Renderizado agrupado estilo iOS Inset Grouped List
     function renderLinks() {
-      const container = document.getElementById('linksContainer');
-      const emptyState = document.getElementById('emptyState');
+      updateStatsText();
+      renderLinksScreen();
+      renderHomeRecent();
+    }
 
-      const filtered = links.filter(item => {
-        if (activeTopicFilter !== 'all' && item.topicId !== activeTopicFilter) return false;
-        return true;
+    function sortedLinks() {
+      return links.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function linkGroupsHtml(items) {
+      const groups = {};
+      items.forEach(item => {
+        const label = formatDateGroupHeader(new Date(item.createdAt));
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(item);
       });
 
-      filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      document.getElementById('statsText').textContent = `${links.length} ${links.length === 1 ? 'guardado' : 'guardados'}`;
+      return Object.entries(groups).map(([dateLabel, groupItems]) => `
+        <section>
+          <h2 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-3 mb-1.5">
+            ${dateLabel}
+          </h2>
+          <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
+            ${groupItems.map(item => createLinkRowHtml(item)).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
 
-      if (filtered.length === 0) {
+    function renderLinksScreen() {
+      const container = document.getElementById('linksContainer');
+      const emptyState = document.getElementById('emptyState');
+      if (!container || !emptyState) return;
+
+      if (links.length === 0) {
         container.innerHTML = '';
         emptyState.classList.remove('hidden');
         return;
       }
 
       emptyState.classList.add('hidden');
+      container.innerHTML = linkGroupsHtml(sortedLinks());
+    }
 
-      const groups = {};
-      filtered.forEach(item => {
-        const label = formatDateGroupHeader(new Date(item.createdAt));
-        if (!groups[label]) groups[label] = [];
-        groups[label].push(item);
-      });
+    function renderHomeRecent() {
+      const container = document.getElementById('homeRecentContainer');
+      const empty = document.getElementById('homeEmpty');
+      const seeAll = document.getElementById('homeSeeAll');
+      if (!container || !empty || !seeAll) return;
 
-      let html = '';
-      for (const [dateLabel, groupItems] of Object.entries(groups)) {
-        html += `
-          <section>
-            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-3 mb-1.5">
-              ${dateLabel}
-            </h2>
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
-              ${groupItems.map(item => createLinkRowHtml(item)).join('')}
-            </div>
-          </section>
-        `;
+      const recent = sortedLinks().slice(0, 5);
+
+      if (recent.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        seeAll.classList.add('hidden');
+        return;
       }
 
-      container.innerHTML = html;
+      empty.classList.add('hidden');
+      seeAll.classList.remove('hidden');
+      seeAll.textContent = `Ver todos (${links.length})`;
+      container.innerHTML = linkGroupsHtml(recent);
     }
+
+    // Teclado: flechas para cambiar de pestaña.
+    document.getElementById('tabBar').addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const next = event.key === 'ArrowRight' ? 'links' : 'home';
+      setTab(next);
+      const btn = document.querySelector(`[data-tab="${next}"]`);
+      if (btn) btn.focus();
+    });
 
     function createLinkRowHtml(item) {
       const topic = topics.find(t => t.id === item.topicId) || { name: 'General', emoji: '📌' };
@@ -718,7 +1030,6 @@
     function deleteLink(id) {
       links = links.filter(l => l.id !== id);
       saveToStorage();
-      renderTopicsBar();
       renderLinks();
       showToast('Eliminado', 'red');
     }
@@ -765,7 +1076,6 @@
             links = data.links;
             if (Array.isArray(data.topics)) topics = data.topics;
             saveToStorage();
-            renderTopicsBar();
             renderLinks();
             closeBackupModal();
             showToast(`${links.length} links restaurados`);
@@ -776,6 +1086,823 @@
       };
       reader.readAsText(file);
     }
+
+    // --- Buscador: enlaces guardados + red ---
+    const SEARCH_SOURCES = {
+      local: { label: 'Tus enlaces', chipLabel: 'Guardados', emoji: '🔗' },
+      github: { label: 'GitHub', chipLabel: 'GitHub', emoji: '🐙' },
+      hn: { label: 'Hacker News', chipLabel: 'HN', emoji: '🟠' },
+      stack: { label: 'Stack Overflow', chipLabel: 'Stack Overflow', emoji: '🧱' },
+      wiki: { label: 'Wikipedia', chipLabel: 'Wikipedia', emoji: '📖' }
+    };
+
+    const SEARCH_EXTERNAL = [
+      { label: 'Reddit', emoji: '👽', url: (q) => `https://www.reddit.com/search/?q=${encodeURIComponent(q)}` },
+      { label: 'Google', emoji: '🔎', url: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` }
+    ];
+
+    // Fuentes verificadas con CORS abierto. Reddit y Google no permiten
+    // consultarse desde el navegador: se ofrecen como acceso directo.
+    const SEARCH_FETCHERS = {
+      github: {
+        url: (q) => `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&per_page=${SEARCH_MAX_PER_SOURCE}`,
+        parse: (data) => (data.items || []).slice(0, SEARCH_MAX_PER_SOURCE).map((repo) => ({
+          id: 'gh_' + repo.id,
+          source: 'github',
+          title: repo.full_name || repo.name || 'Repositorio',
+          subtitle: repo.description || '',
+          url: repo.html_url,
+          meta: [
+            repo.language,
+            repo.stargazers_count != null ? formatSearchCount(repo.stargazers_count) + ' estrellas' : ''
+          ].filter(Boolean).join(' · ')
+        }))
+      },
+      hn: {
+        url: (q) => `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=${SEARCH_MAX_PER_SOURCE}`,
+        parse: (data) => (data.hits || []).filter((hit) => hit.title).slice(0, SEARCH_MAX_PER_SOURCE).map((hit) => ({
+          id: 'hn_' + hit.objectID,
+          source: 'hn',
+          title: hit.title,
+          subtitle: hit.story_text ? stripHtml(hit.story_text) : (hit.url ? getDomain(hit.url) : ''),
+          url: hit.url || `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`,
+          meta: `${formatSearchCount(hit.points || 0)} puntos · ${formatSearchCount(hit.num_comments || 0)} comentarios`
+        }))
+      },
+      stack: {
+        url: (q) => `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q=${encodeURIComponent(q)}&site=stackoverflow&pagesize=${SEARCH_MAX_PER_SOURCE}`,
+        parse: (data) => (data.items || []).slice(0, SEARCH_MAX_PER_SOURCE).map((item) => ({
+          id: 'so_' + item.question_id,
+          source: 'stack',
+          title: decodeEntities(item.title || ''),
+          subtitle: (item.tags || []).slice(0, 3).join(' · '),
+          url: item.link,
+          meta: `${formatSearchCount(item.score || 0)} votos · ${formatSearchCount(item.answer_count || 0)} respuestas${item.is_answered ? ' · con respuesta aceptada' : ''}`
+        }))
+      },
+      wiki: {
+        url: (q) => `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=${SEARCH_MAX_PER_SOURCE}&format=json&origin=*`,
+        parse: (data) => ((data.query && data.query.search) || []).slice(0, SEARCH_MAX_PER_SOURCE).map((page) => ({
+          id: 'wiki_' + page.pageid,
+          source: 'wiki',
+          title: page.title,
+          subtitle: stripHtml(page.snippet || ''),
+          url: `https://es.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, '_'))}`,
+          meta: 'Wikipedia en español'
+        }))
+      }
+    };
+
+    function normalizeSearchText(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function highlightText(value, query) {
+      const source = String(value || '');
+      const tokens = String(query || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return escapeHtml(source);
+
+      // Se normaliza el texto conservando un mapa hacia los índices originales,
+      // así "instalacion" resalta también "Instalación".
+      let normalized = '';
+      const indexMap = [];
+      for (let i = 0; i < source.length; i++) {
+        const chunk = source[i]
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+        for (let j = 0; j < chunk.length; j++) {
+          normalized += chunk[j];
+          indexMap.push(i);
+        }
+      }
+
+      const ranges = [];
+      tokens.forEach((token) => {
+        const needle = normalizeSearchText(token);
+        if (!needle) return;
+        let from = 0;
+        let found = normalized.indexOf(needle, from);
+        while (found !== -1) {
+          ranges.push([indexMap[found], indexMap[found + needle.length - 1] + 1]);
+          from = found + needle.length;
+          found = normalized.indexOf(needle, from);
+        }
+      });
+
+      if (!ranges.length) return escapeHtml(source);
+
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      ranges.forEach((range) => {
+        const last = merged[merged.length - 1];
+        if (last && range[0] <= last[1]) {
+          last[1] = Math.max(last[1], range[1]);
+        } else {
+          merged.push([range[0], range[1]]);
+        }
+      });
+
+      let out = '';
+      let cursor = 0;
+      merged.forEach(([start, end]) => {
+        out += escapeHtml(source.slice(cursor, start));
+        out += `<mark class="search-hit">${escapeHtml(source.slice(start, end))}</mark>`;
+        cursor = end;
+      });
+      out += escapeHtml(source.slice(cursor));
+      return out;
+    }
+
+    function stripHtml(value) {
+      return decodeEntities(String(value || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    }
+
+    function decodeEntities(value) {
+      const el = document.createElement('textarea');
+      el.innerHTML = String(value || '');
+      return el.value;
+    }
+
+    function formatSearchCount(value) {
+      const num = Number(value) || 0;
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace('.0', '') + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1).replace('.0', '') + 'k';
+      return String(num);
+    }
+
+    function normalizeUrlForCompare(url) {
+      try {
+        const parsed = new URL(url);
+        return (parsed.hostname.replace(/^www\./, '') + parsed.pathname.replace(/\/+$/, '') + parsed.search).toLowerCase();
+      } catch (e) {
+        return String(url || '').trim().toLowerCase();
+      }
+    }
+
+    function isUrlSaved(url) {
+      const key = normalizeUrlForCompare(url);
+      return links.some((link) => normalizeUrlForCompare(link.url) === key);
+    }
+
+    // Solo http(s): evita pintar esquemas peligrosos que lleguen desde una API.
+    function safeExternalUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '#';
+      } catch (e) {
+        return '#';
+      }
+    }
+
+    function searchCacheKey(sourceId, query) {
+      return sourceId + '|' + normalizeSearchText(query);
+    }
+
+    // --- Buscador: abrir / cerrar ---
+    function openSearch() {
+      const overlay = document.getElementById('searchOverlay');
+      if (!overlay || !overlay.classList.contains('hidden')) return;
+
+      searchLastFocus = document.activeElement;
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      // Aísla la página de fondo mientras la hoja está abierta.
+      [document.querySelector('header'), document.querySelector('main'), document.getElementById('tabBar')].forEach((el) => {
+        if (el) el.setAttribute('inert', '');
+      });
+
+      const panel = document.getElementById('searchPanel');
+      panel.classList.remove('animate-ios-sheet-out');
+      panel.classList.add('animate-ios-sheet');
+
+      renderSearchChips();
+      renderSearchIdle();
+
+      setTimeout(() => {
+        const input = document.getElementById('searchInput');
+        if (input && !overlay.classList.contains('hidden')) input.focus({ preventScroll: true });
+      }, 80);
+    }
+
+    function closeSearch() {
+      const overlay = document.getElementById('searchOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+
+      clearTimeout(searchDebounceTimer);
+      searchToken += 1;
+      abortNetworkSearches();
+
+      const panel = document.getElementById('searchPanel');
+
+      const finish = () => {
+        overlay.classList.add('hidden');
+        panel.classList.remove('animate-ios-sheet', 'animate-ios-sheet-out');
+        document.body.style.overflow = '';
+
+        [document.querySelector('header'), document.querySelector('main'), document.getElementById('tabBar')].forEach((el) => {
+          if (el) el.removeAttribute('inert');
+        });
+
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchResults').innerHTML = '';
+        document.getElementById('searchBody').scrollTop = 0;
+        document.getElementById('searchStatus').textContent = '';
+        searchQuery = '';
+        searchSource = 'all';
+        searchState.local = [];
+        resetSearchSources();
+        searchResultsIndex = new Map();
+        updateSearchClearButton();
+        document.dispatchEvent(new CustomEvent('search:reset'));
+
+        const target = searchLastFocus;
+        searchLastFocus = null;
+        if (target && document.contains(target) && typeof target.focus === 'function') {
+          target.focus({ preventScroll: true });
+        }
+      };
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+      panel.classList.remove('animate-ios-sheet');
+      panel.classList.add('animate-ios-sheet-out');
+      setTimeout(finish, 220);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      updateSearchClearButton();
+      clearTimeout(searchDebounceTimer);
+      searchToken += 1;
+      abortNetworkSearches();
+      resetSearchSources();
+      searchState.local = [];
+      renderSearchIdle();
+      input.focus({ preventScroll: true });
+    }
+
+    function updateSearchClearButton() {
+      const input = document.getElementById('searchInput');
+      const btn = document.getElementById('searchClearBtn');
+      if (!input || !btn) return;
+      const hasText = input.value.length > 0;
+      btn.classList.toggle('hidden', !hasText);
+      btn.classList.toggle('flex', hasText);
+    }
+
+    function resetSearchSources() {
+      NETWORK_SOURCE_IDS.forEach((id) => {
+        searchState[id] = { status: 'idle', items: [], error: '' };
+      });
+    }
+
+    function abortNetworkSearches() {
+      for (const controller of SEARCH_ABORTS.values()) controller.abort();
+      SEARCH_ABORTS.clear();
+    }
+
+    // --- Buscador: chips de fuente ---
+    function renderSearchChips() {
+      const bar = document.getElementById('searchSourceChips');
+      if (!bar) return;
+
+      const ids = ['all', 'local', ...NETWORK_SOURCE_IDS];
+      bar.innerHTML = ids.map((id) => {
+        const active = searchSource === id;
+        const label = id === 'all' ? 'Todo' : SEARCH_SOURCES[id].chipLabel;
+        const emoji = id === 'all' ? '' : `<span>${SEARCH_SOURCES[id].emoji}</span>`;
+        return `
+          <button
+            type="button"
+            data-search-source="${id}"
+            aria-pressed="${active}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[13px] font-medium flex items-center gap-1 transition ios-press ${
+              active
+                ? 'bg-black dark:bg-white text-white dark:text-black font-semibold'
+                : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/75 dark:text-white/75'
+            }"
+          >${emoji}<span>${label}</span></button>
+        `;
+      }).join('');
+    }
+
+    function setSearchSource(sourceId) {
+      if (sourceId !== 'all' && !SEARCH_SOURCES[sourceId]) return;
+      if (searchSource === sourceId) return;
+      searchSource = sourceId;
+      renderSearchChips();
+      runSearchNow();
+    }
+
+    // --- Buscador: flujo de consulta ---
+    function onSearchInput() {
+      const input = document.getElementById('searchInput');
+      searchQuery = input.value;
+      updateSearchClearButton();
+      clearTimeout(searchDebounceTimer);
+      prepareSearch();
+
+      if (searchQuery.trim().length >= SEARCH_MIN_CHARS) {
+        searchDebounceTimer = setTimeout(executeNetworkSearch, SEARCH_DEBOUNCE_MS);
+      }
+    }
+
+    function runSearchNow() {
+      clearTimeout(searchDebounceTimer);
+      prepareSearch();
+      executeNetworkSearch();
+    }
+
+    function prepareSearch() {
+      const query = searchQuery.trim();
+      searchToken += 1;
+      abortNetworkSearches();
+
+      if (query.length < SEARCH_MIN_CHARS) {
+        searchState.local = [];
+        resetSearchSources();
+        renderSearchIdle();
+        return;
+      }
+
+      const includeLocal = searchSource === 'all' || searchSource === 'local';
+      searchState.local = includeLocal ? searchLocalLinks(query) : [];
+
+      // Cada fuente arranca en caché (si existe) o en "cargando".
+      networkSourcesForFilter().forEach((id) => {
+        const cached = SEARCH_CACHE.get(searchCacheKey(id, query));
+        searchState[id] = cached
+          ? { status: 'success', items: cached, error: '' }
+          : { status: 'loading', items: [], error: '' };
+      });
+
+      renderSearchResults();
+    }
+
+    function executeNetworkSearch() {
+      const query = searchQuery.trim();
+      if (query.length < SEARCH_MIN_CHARS) return;
+
+      // Sin conexión: se conservan las coincidencias locales y se avisa por fuente.
+      if (navigator.onLine === false) {
+        networkSourcesForFilter().forEach((id) => {
+          if (searchState[id].status === 'loading') {
+            searchState[id] = { status: 'error', items: [], error: 'Sin conexión' };
+          }
+        });
+        renderSearchResults();
+        return;
+      }
+
+      const token = searchToken;
+      networkSourcesForFilter().forEach((id) => {
+        if (searchState[id].status === 'success') return; // vino de caché
+        requestSearchSource(id, query, token);
+      });
+    }
+
+    function networkSourcesForFilter() {
+      if (searchSource === 'all') return NETWORK_SOURCE_IDS;
+      return NETWORK_SOURCE_IDS.includes(searchSource) ? [searchSource] : [];
+    }
+
+    function requestSearchSource(sourceId, query, token) {
+      const fetcher = SEARCH_FETCHERS[sourceId];
+      if (!fetcher) return;
+
+      const previous = SEARCH_ABORTS.get(sourceId);
+      if (previous) previous.abort();
+
+      const controller = new AbortController();
+      SEARCH_ABORTS.set(sourceId, controller);
+
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, SEARCH_TIMEOUT_MS);
+
+      fetch(fetcher.url(query), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' }
+      })
+        .then((response) => {
+          if (!response.ok) {
+            const error = new Error('HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+          }
+          return response.json();
+        })
+        .then((data) => {
+          if (token !== searchToken || controller.signal.aborted) return;
+          let items = [];
+          try { items = fetcher.parse(data) || []; } catch (e) { items = []; }
+
+          SEARCH_CACHE.set(searchCacheKey(sourceId, query), items);
+          if (SEARCH_CACHE.size > SEARCH_CACHE_LIMIT) {
+            SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
+          }
+
+          searchState[sourceId] = { status: 'success', items, error: '' };
+          renderSearchResults();
+        })
+        .catch((error) => {
+          if (token !== searchToken) return;
+          if (controller.signal.aborted && !timedOut) return;
+
+          const message = timedOut
+            ? 'Tiempo de espera agotado'
+            : (error && (error.status === 403 || error.status === 429))
+              ? 'Límite de consultas alcanzado, intenta en un minuto'
+              : 'No se pudo cargar';
+          searchState[sourceId] = { status: 'error', items: [], error: message };
+          renderSearchResults();
+        })
+        .finally(() => {
+          clearTimeout(timer);
+          if (SEARCH_ABORTS.get(sourceId) === controller) SEARCH_ABORTS.delete(sourceId);
+        });
+    }
+
+    function retrySearchSource(sourceId) {
+      const query = searchQuery.trim();
+      if (query.length < SEARCH_MIN_CHARS || !SEARCH_FETCHERS[sourceId]) return;
+
+      SEARCH_CACHE.delete(searchCacheKey(sourceId, query));
+      searchState[sourceId] = { status: 'loading', items: [], error: '' };
+      renderSearchResults();
+      requestSearchSource(sourceId, query, searchToken);
+    }
+
+    // --- Buscador: coincidencias locales ---
+    function searchLocalLinks(query) {
+      const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+      if (!tokens.length) return [];
+
+      return links
+        .filter((link) => {
+          const topic = topics.find((t) => t.id === link.topicId);
+          const haystack = normalizeSearchText([
+            link.title || '',
+            link.url || '',
+            getDomain(link.url),
+            topic ? topic.name : ''
+          ].join(' '));
+          return tokens.every((token) => haystack.includes(token));
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    // --- Buscador: renderizado ---
+    function renderSearchIdle() {
+      const container = document.getElementById('searchResults');
+      if (!container) return;
+
+      const status = document.getElementById('searchStatus');
+      if (status) status.textContent = '';
+      searchResultsIndex = new Map();
+
+      const recent = links
+        .slice()
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5);
+
+      const recentBody = recent.length
+        ? recent.map((link) => {
+            const topic = topics.find((t) => t.id === link.topicId);
+            return createSearchResultRow({
+              id: link.id,
+              source: 'local',
+              title: link.title || getDomain(link.url),
+              subtitle: link.url,
+              url: link.url,
+              meta: topic ? topic.name : ''
+            }, '', true);
+          }).join('')
+        : `<p class="px-4 py-4 text-[13px] text-[#8E8E93]">Aún no tienes enlaces guardados.</p>`;
+
+      container.innerHTML = `
+        <section class="mb-5">
+          <h3 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-3 mb-1.5">Recientes</h3>
+          <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
+            ${recentBody}
+          </div>
+        </section>
+        <p class="text-[13px] leading-relaxed text-[#8E8E93] px-3">
+          Escribe al menos ${SEARCH_MIN_CHARS} letras para buscar en <strong class="font-medium text-black dark:text-white">tus enlaces</strong>, GitHub, Hacker News, Stack Overflow y Wikipedia.
+        </p>
+      `;
+      document.dispatchEvent(new CustomEvent('search:render'));
+    }
+
+    function renderSearchResults() {
+      const container = document.getElementById('searchResults');
+      if (!container) return;
+
+      const query = searchQuery.trim();
+      if (query.length < SEARCH_MIN_CHARS) {
+        renderSearchIdle();
+        return;
+      }
+
+      searchResultsIndex = new Map();
+
+      const includeLocal = searchSource === 'all' || searchSource === 'local';
+      const networkIds = networkSourcesForFilter();
+
+      let html = '';
+
+      if (includeLocal) {
+        html += searchSectionHtml({
+          title: SEARCH_SOURCES.local.label,
+          emoji: SEARCH_SOURCES.local.emoji,
+          items: searchState.local,
+          emptyText: 'No hay coincidencias en tus enlaces.',
+          query
+        });
+      }
+
+      networkIds.forEach((id) => {
+        const state = searchState[id];
+        html += searchSectionHtml({
+          sourceId: id,
+          title: SEARCH_SOURCES[id].label,
+          emoji: SEARCH_SOURCES[id].emoji,
+          items: state.items,
+          status: state.status,
+          error: state.error,
+          query
+        });
+      });
+
+      const settled = networkIds.every((id) => searchState[id].status === 'success' || searchState[id].status === 'error');
+      const anyError = networkIds.some((id) => searchState[id].status === 'error');
+      const localTotal = includeLocal ? searchState.local.length : 0;
+      const networkTotal = networkIds.reduce((sum, id) => sum + ((searchState[id].items || []).length), 0);
+      const grandTotal = localTotal + networkTotal;
+
+      if (settled && grandTotal === 0 && !anyError) {
+        html = noSearchResultsHtml(query);
+      }
+
+      html += externalSearchHtml(query);
+      container.innerHTML = html;
+
+      updateSearchStatus(grandTotal, settled, includeLocal, networkIds);
+      document.dispatchEvent(new CustomEvent('search:render'));
+    }
+
+    function searchSectionHtml(opts) {
+      const { sourceId, title, emoji, items, status = 'success', error, emptyText, query } = opts;
+      let body;
+
+      if (status === 'loading') {
+        body = `
+          <div class="flex items-center gap-2.5 px-4 py-3.5 text-[13px] text-[#8E8E93]">
+            <span class="w-4 h-4 rounded-full border-2 border-[#8E8E93]/30 border-t-[#8E8E93] animate-spin"></span>
+            <span>Buscando en ${escapeHtml(title)}…</span>
+          </div>`;
+      } else if (status === 'error') {
+        body = `
+          <div class="flex items-center justify-between gap-3 px-4 py-3.5">
+            <p class="text-[13px] text-[#8E8E93] leading-snug">${escapeHtml(error || 'No se pudo cargar')}.</p>
+            <button type="button" data-retry-source="${escapeHtml(sourceId)}" class="shrink-0 px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] ios-press">Reintentar</button>
+          </div>`;
+      } else if (!items || !items.length) {
+        body = `<p class="px-4 py-3.5 text-[13px] text-[#8E8E93]">${escapeHtml(emptyText || 'Sin resultados aquí.')}</p>`;
+      } else {
+        body = items.map((item) => createSearchResultRow(item, query)).join('');
+      }
+
+      return `
+        <section class="mb-5">
+          <div class="flex items-center gap-1.5 px-3 mb-1.5">
+            <span class="text-[13px]">${emoji}</span>
+            <h3 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93]">${escapeHtml(title)}</h3>
+            ${items && items.length ? `<span class="ml-auto text-[11px] font-medium text-[#8E8E93]">${items.length}</span>` : ''}
+          </div>
+          <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
+            ${body}
+          </div>
+        </section>`;
+    }
+
+    function createSearchResultRow(item, query = '', hideSave = false) {
+      const source = SEARCH_SOURCES[item.source] || SEARCH_SOURCES.local;
+      const saved = item.source !== 'local' && isUrlSaved(item.url);
+      const domain = getDomain(item.url);
+      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      const meta = [source.label, item.meta].filter(Boolean).join(' · ');
+
+      searchResultsIndex.set(item.id, item);
+
+      return `
+        <div data-result-row="${escapeHtml(item.id)}" class="flex items-start gap-2 px-3.5 py-3 transition active:bg-black/[0.03] dark:active:bg-white/[0.04]">
+          <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-[10px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="${favicon}" alt="" class="w-5 h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="hidden text-[15px]">${source.emoji}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[15px] font-semibold leading-snug line-clamp-2 text-black dark:text-white">${highlightText(item.title, query)}</p>
+              ${item.subtitle ? `<p class="text-[12px] text-[#8E8E93] line-clamp-2 mt-0.5">${highlightText(item.subtitle, query)}</p>` : ''}
+              <p class="text-[11px] text-[#8E8E93] mt-1 truncate">${escapeHtml(meta)}</p>
+            </div>
+          </a>
+          ${hideSave ? '' : searchSaveButtonHtml(item, saved)}
+        </div>`;
+    }
+
+    function searchSaveButtonHtml(item, saved) {
+      const icon = saved
+        ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+        : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>';
+
+      return `
+        <button
+          type="button"
+          data-save-result="${escapeHtml(item.id)}"
+          ${saved ? 'disabled' : ''}
+          aria-label="${saved ? 'Ya guardado en tus enlaces' : 'Guardar en mis enlaces'}"
+          title="${saved ? 'Ya guardado' : 'Guardar'}"
+          class="mt-0.5 w-10 h-10 -mr-1 rounded-full flex items-center justify-center shrink-0 transition ${
+            saved
+              ? 'text-[#34C759] dark:text-[#30D158]'
+              : 'text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/10 ios-press'
+          }"
+        >${icon}</button>`;
+    }
+
+    function noSearchResultsHtml(query) {
+      return `
+        <div class="text-center py-10 px-6 mb-2">
+          <div class="w-14 h-14 mx-auto rounded-[16px] bg-white dark:bg-[#1C1C1E] shadow-sm flex items-center justify-center text-[#8E8E93] mb-3">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <h3 class="text-[17px] font-semibold text-black dark:text-white">Sin resultados</h3>
+          <p class="text-[13px] text-[#8E8E93] mt-1 max-w-[260px] mx-auto leading-snug">
+            No encontramos nada para «<span class="font-medium text-black dark:text-white">${escapeHtml(query)}</span>».
+            Prueba con otras palabras o busca en la red.
+          </p>
+        </div>`;
+    }
+
+    function externalSearchHtml(query) {
+      const rows = SEARCH_EXTERNAL.map((source) => `
+        <a href="${escapeHtml(source.url(query))}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 px-4 py-3 transition active:bg-black/[0.03] dark:active:bg-white/[0.04]">
+          <span class="flex items-center gap-2 text-[14px] font-medium text-black dark:text-white">
+            <span>${source.emoji}</span>
+            <span>Buscar en ${escapeHtml(source.label)}</span>
+          </span>
+          <svg class="w-4 h-4 text-[#8E8E93] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>`).join('');
+
+      return `
+        <section class="mb-5">
+          <h3 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-3 mb-1.5">En la red</h3>
+          <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
+            ${rows}
+          </div>
+          <p class="text-[11px] text-[#8E8E93] px-3 mt-1.5 leading-snug">Reddit y Google no permiten consultarse desde la app: se abren en una pestaña.</p>
+        </section>`;
+    }
+
+    function updateSearchStatus(total, settled, includeLocal, networkIds) {
+      const el = document.getElementById('searchStatus');
+      if (!el) return;
+
+      if (!settled) {
+        el.textContent = total ? `${total} resultados hasta ahora.` : 'Buscando…';
+        return;
+      }
+      if (!total) {
+        el.textContent = 'Sin resultados.';
+        return;
+      }
+
+      const parts = [];
+      if (includeLocal) parts.push(`${searchState.local.length} en tus enlaces`);
+      networkIds.forEach((id) => parts.push(`${searchState[id].items.length} en ${SEARCH_SOURCES[id].label}`));
+      el.textContent = `${total} resultados: ${parts.join(', ')}.`;
+    }
+
+    // --- Buscador: guardar un resultado en tus enlaces ---
+    function saveSearchResult(itemId) {
+      const item = searchResultsIndex.get(itemId);
+      if (!item) return;
+
+      const url = safeExternalUrl(item.url);
+      if (url === '#') {
+        showToast('Enlace no válido', 'red');
+        return;
+      }
+
+      if (isUrlSaved(url)) {
+        showToast('Ya está guardado', 'orange');
+        return;
+      }
+
+      const topicId = topics.some((t) => t.id === selectedSaveTopic)
+        ? selectedSaveTopic
+        : (topics[0] ? topics[0].id : 'general');
+
+      links.unshift({
+        id: 'link_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        url,
+        title: (item.title || getDomain(url)).slice(0, 80),
+        topicId,
+        createdAt: new Date().toISOString()
+      });
+
+      saveToStorage();
+      renderLinks();
+
+      const topic = topics.find((t) => t.id === topicId);
+      showToast(topic ? `Guardado en ${topic.name}` : 'Enlace guardado');
+
+      // Refresca la sección local y el estado de los botones.
+      if (searchSource === 'all' || searchSource === 'local') {
+        searchState.local = searchLocalLinks(searchQuery);
+      }
+      renderSearchResults();
+
+      const rowLink = document.querySelector(`#searchResults [data-result-row="${CSS.escape(itemId)}"] a`);
+      if (rowLink && typeof rowLink.focus === 'function') rowLink.focus({ preventScroll: true });
+    }
+
+    // --- Buscador: eventos ---
+    document.getElementById('searchInput').addEventListener('input', onSearchInput);
+
+    document.getElementById('searchInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.target.blur();
+      }
+    });
+
+    document.getElementById('searchSourceChips').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-search-source]');
+      if (!chip) return;
+      setSearchSource(chip.dataset.searchSource);
+    });
+
+    document.getElementById('searchResults').addEventListener('click', (event) => {
+      const saveBtn = event.target.closest('[data-save-result]');
+      if (saveBtn) {
+        event.preventDefault();
+        saveSearchResult(saveBtn.dataset.saveResult);
+        return;
+      }
+
+      const retryBtn = event.target.closest('[data-retry-source]');
+      if (retryBtn) {
+        event.preventDefault();
+        retrySearchSource(retryBtn.dataset.retrySource);
+      }
+    });
+
+    function trapSearchFocus(event) {
+      const overlay = document.getElementById('searchOverlay');
+      const focusables = Array.from(
+        overlay.querySelectorAll('button, input, [href]')
+      ).filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!focusables.length) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', (event) => {
+      const overlay = document.getElementById('searchOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSearch();
+      } else if (event.key === 'Tab') {
+        trapSearchFocus(event);
+      }
+    });
 
     // --- Edición de enlaces (título y tema) ---
     let editingLinkId = null;
@@ -833,7 +1960,7 @@
 
         // Devuelve el foco al lápiz del enlace; si ya no existe, al elemento previo.
         const trigger = linkId
-          ? Array.from(document.querySelectorAll('#linksContainer [data-edit-link]'))
+          ? Array.from(document.querySelectorAll('[data-edit-link]'))
               .find(el => el.dataset.editLink === linkId)
           : null;
         const target = trigger || lastFocusedElement;
@@ -905,7 +2032,6 @@
       }
 
       saveToStorage();
-      renderTopicsBar();
       renderLinks();
       closeEditModal();
       showToast('Enlace actualizado');
@@ -930,8 +2056,8 @@
       }
     }
 
-    // Delegación: la lista se re-renderiza, así que se escucha en el contenedor.
-    document.getElementById('linksContainer').addEventListener('click', (event) => {
+    // Delegación: ambas pantallas se re-renderizan, así que se escucha en el contenedor.
+    document.querySelector('main').addEventListener('click', (event) => {
       const editBtn = event.target.closest('[data-edit-link]');
       if (!editBtn) return;
       event.preventDefault();
@@ -1019,8 +2145,21 @@
     if ('serviceWorker' in navigator) {
       const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       if (location.protocol === 'https:' || isLocal) {
+        const hadController = !!navigator.serviceWorker.controller;
+        let reloadingForUpdate = false;
+
+        // Cuando el service worker se actualiza, recarga una vez para
+        // estrenar el HTML nuevo (evita quedarse con una versión vieja).
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloadingForUpdate) return;
+          reloadingForUpdate = true;
+          window.location.reload();
+        });
+
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch((err) => {
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            reg.update().catch(() => {});
+          }).catch((err) => {
             console.warn('[sw] No se pudo registrar el service worker.', err);
           });
         });
@@ -1052,7 +2191,7 @@
 
       // --- Entrada de filas: stagger al pintar la lista ---
       function animateFreshRows() {
-        const rows = Array.from(document.querySelectorAll('#linksContainer [data-link-row]'));
+        const rows = Array.from(document.querySelectorAll('#linksContainer [data-link-row], #homeRecentContainer [data-link-row]'));
         const fresh = rows.filter((row) => !seenRows.has(row.dataset.linkRow));
         rows.forEach((row) => seenRows.add(row.dataset.linkRow));
         if (!fresh.length) return;
@@ -1070,11 +2209,28 @@
       };
       animateFreshRows(); // anima también la primera pintada
 
+      // --- Buscador: entrada escalonada de resultados ---
+      let searchSeenRows = new Set();
+      document.addEventListener('search:reset', () => {
+        searchSeenRows = new Set();
+      });
+      document.addEventListener('search:render', () => {
+        const rows = Array.from(document.querySelectorAll('#searchResults [data-result-row]'));
+        const fresh = rows.filter((row) => !searchSeenRows.has(row.dataset.resultRow));
+        if (!fresh.length) return;
+
+        rows.forEach((row) => searchSeenRows.add(row.dataset.resultRow));
+        animate(fresh, { opacity: [0, 1], y: [8, 0] }, {
+          delay: stagger(0.03),
+          ...SPRING
+        });
+      });
+
       // --- Eliminar: la fila se colapsa antes de desaparecer ---
       const originalDeleteLink = window.deleteLink;
       window.deleteLink = function (id) {
-        const row = Array.from(document.querySelectorAll('#linksContainer [data-link-row]'))
-          .find((el) => el.dataset.linkRow === id);
+        const row = Array.from(document.querySelectorAll('#linksContainer [data-link-row], #homeRecentContainer [data-link-row]'))
+          .find((el) => el.dataset.linkRow === id && el.offsetParent !== null);
         if (!row) return originalDeleteLink(id);
 
         let done = false;

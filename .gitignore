@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+
+# XcodeGen / Xcode
+ios/TuckLink.xcodeproj/
+ios/build/
+ios/DerivedData/
+ios/Payload/
+ios/*.ipa
+ios/*.xcworkspace/
+xcuserdata/
+*.xcuserstate

@@ -1,6 +1,6 @@
 /* Service worker de Links — app instalable y offline.
    Sube VERSION cada vez que cambies el HTML, el manifest o los iconos. */
-const VERSION = 'tucklink-v2';
+const VERSION = 'tucklink-v5';
 
 const SHELL = [
   './tucklink_estilo_apple_ios.html',
@@ -73,7 +73,9 @@ self.addEventListener('fetch', (event) => {
 async function networkFirst(req) {
   const cache = await caches.open(VERSION);
   try {
-    const res = await fetch(req);
+    // no-store: salta la caché HTTP del navegador. Sin esto, tras publicar
+    // una versión nueva el móvil podía seguir recibiendo el HTML antiguo.
+    const res = await fetch(req, { cache: 'no-store' });
     if (res.ok) await cache.put(req, res.clone());
     return res;
   } catch (err) {
