@@ -1,6 +1,6 @@
 /* Service worker de Links — app instalable y offline.
    Sube VERSION cada vez que cambies el HTML, el manifest o los iconos. */
-const VERSION = 'tucklink-v1';
+const VERSION = 'tucklink-v2';
 
 const SHELL = [
   './tucklink_estilo_apple_ios.html',

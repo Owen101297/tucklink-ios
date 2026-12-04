@@ -99,6 +99,13 @@
     .animate-ios-sheet {
       animation: iosSheetUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
     }
+    @keyframes iosSheetDown {
+      from { transform: translateY(0); }
+      to { transform: translateY(100%); }
+    }
+    .animate-ios-sheet-out {
+      animation: iosSheetDown 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
     /* Efecto rebote sutil al presionar */
     .ios-press:active {
       transform: scale(0.97);
@@ -112,6 +119,7 @@
     /* Respeta la preferencia de movimiento reducido del sistema */
     @media (prefers-reduced-motion: reduce) {
       .animate-ios-sheet { animation: none; }
+      .animate-ios-sheet-out { animation: none; }
       .ios-press:active { transform: none; }
     }
   </style>
@@ -295,8 +303,56 @@
     </div>
   </div>
 
+  <!-- HOJA MODAL ESTILO iOS: Editar enlace -->
+  <div id="editLinkModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="editLinkHeading">
+    <div class="bg-[#F2F2F7] dark:bg-[#1C1C1E] w-full max-w-lg rounded-t-[24px] sm:rounded-[24px] p-5 pb-8 shadow-2xl animate-ios-sheet">
+      <!-- Indicador superior tipo iPhone -->
+      <div class="w-9 h-1 rounded-full bg-black/20 dark:bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="editLinkHeading" class="text-[20px] font-bold text-black dark:text-white">Editar enlace</h2>
+        <button type="button" onclick="closeEditModal()" aria-label="Cerrar edición" class="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[#8E8E93] ios-press">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p id="editLinkUrl" class="text-[12px] text-[#8E8E93] truncate mb-3"></p>
+
+      <form onsubmit="saveEditLink(event)">
+        <label for="editTitleInput" class="block text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-1 mb-1.5">Título</label>
+        <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] p-3">
+          <input
+            type="text"
+            id="editTitleInput"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Nombre del enlace"
+            class="w-full bg-transparent text-[16px] text-black dark:text-white placeholder-[#8E8E93] focus:outline-none"
+          >
+          <div class="flex justify-end mt-2">
+            <button type="button" onclick="useDomainTitle()" class="px-2.5 py-1 rounded-full text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] bg-[#F2F2F7] dark:bg-[#3A3A3C] ios-press">
+              Usar dominio
+            </button>
+          </div>
+        </div>
+
+        <p class="block text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-1 mt-4 mb-1.5">Tema</p>
+        <div id="editTopicSelector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+        <div class="grid grid-cols-2 gap-2 mt-5">
+          <button type="button" onclick="closeEditModal()" class="py-3 rounded-[14px] bg-white dark:bg-[#2C2C2E] text-[16px] font-medium text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
+            Cancelar
+          </button>
+          <button type="submit" class="py-3 rounded-[14px] bg-[#007AFF] dark:bg-[#0A84FF] text-[16px] font-semibold text-white ios-press transition">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Píldora Notificación Estilo Dynamic Island -->
-  <div id="toast" class="fixed top-3 z-50 hidden px-4 py-2 rounded-full bg-black/90 dark:bg-[#2C2C2E]/95 ios-glass text-white text-[13px] font-medium shadow-xl flex items-center gap-2">
+  <div id="toast" role="status" aria-live="polite" class="fixed top-3 z-50 hidden px-4 py-2 rounded-full bg-black/90 dark:bg-[#2C2C2E]/95 ios-glass text-white text-[13px] font-medium shadow-xl flex items-center gap-2">
     <span id="toastDot" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
     <span id="toastMsg">Guardado</span>
   </div>
@@ -419,7 +475,7 @@
               ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white'
               : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-black/80 dark:text-white/80'
           }">
-            <span>${t.emoji}</span>
+            <span>${escapeHtml(t.emoji)}</span>
             <span>${escapeHtml(t.name)}</span>
           </button>
         `;
@@ -542,7 +598,7 @@
               ? 'bg-black dark:bg-white text-white dark:text-black font-semibold'
               : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/80 dark:text-white/80'
           }">
-            <span>${topic.emoji}</span>
+            <span>${escapeHtml(topic.emoji)}</span>
             <span>${escapeHtml(topic.name)}</span>
             <span class="text-[11px] opacity-60">${count}</span>
           </button>
@@ -606,6 +662,7 @@
     function createLinkRowHtml(item) {
       const topic = topics.find(t => t.id === item.topicId) || { name: 'General', emoji: '📌' };
       const domain = getDomain(item.url);
+      const displayTitle = item.title || domain;
       const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
       const timeFormatted = new Date(item.createdAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
       const exactDate = new Date(item.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
@@ -621,14 +678,14 @@
 
             <div class="flex-1 min-w-0">
               <p class="text-[15px] font-semibold text-black dark:text-white truncate leading-snug">
-                ${escapeHtml(domain)}
+                ${escapeHtml(displayTitle)}
               </p>
               <p class="text-[12px] text-[#8E8E93] truncate">
                 ${escapeHtml(item.url)}
               </p>
               <div class="flex items-center gap-2 mt-1">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-medium text-black/80 dark:text-white/80">
-                  <span>${topic.emoji}</span>
+                  <span>${escapeHtml(topic.emoji)}</span>
                   <span>${escapeHtml(topic.name)}</span>
                 </span>
                 <span class="text-[11px] text-[#8E8E93]">${exactDate} · ${timeFormatted}</span>
@@ -638,6 +695,11 @@
 
           <!-- Acciones rápidas -->
           <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit-link="${escapeHtml(item.id)}" title="Editar" aria-label="Editar enlace" class="w-8 h-8 rounded-full flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/10 transition ios-press">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.06 2.06 0 112.914 2.914L7.5 19.675l-4 1 1-4L16.862 4.487z" />
+              </svg>
+            </button>
             <button onclick="copyLinkUrl('${escapeHtml(item.url)}')" title="Copiar" class="w-8 h-8 rounded-full flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/10 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -714,6 +776,188 @@
       };
       reader.readAsText(file);
     }
+
+    // --- Edición de enlaces (título y tema) ---
+    let editingLinkId = null;
+    let editingTopicId = null;
+    let lastFocusedElement = null;
+
+    function getEditingLink() {
+      return links.find(l => l.id === editingLinkId) || null;
+    }
+
+    function openEditModal(id) {
+      const link = links.find(l => l.id === id);
+      if (!link) return;
+
+      editingLinkId = id;
+      // Si el tema guardado ya no existe, se ofrece el primero disponible.
+      editingTopicId = topics.some(t => t.id === link.topicId)
+        ? link.topicId
+        : (topics[0] ? topics[0].id : null);
+      lastFocusedElement = document.activeElement;
+
+      const modal = document.getElementById('editLinkModal');
+      const sheet = modal.firstElementChild;
+      const input = document.getElementById('editTitleInput');
+
+      document.getElementById('editLinkUrl').textContent = link.url;
+      input.value = link.title || getDomain(link.url);
+      renderEditTopicSelector();
+
+      sheet.classList.remove('animate-ios-sheet-out');
+      sheet.classList.remove('animate-ios-sheet');
+      void sheet.offsetWidth; // reinicia la animación de entrada
+      sheet.classList.add('animate-ios-sheet');
+      modal.classList.remove('hidden');
+
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 60);
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editLinkModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const sheet = modal.firstElementChild;
+      const linkId = editingLinkId;
+
+      const finish = () => {
+        modal.classList.add('hidden');
+        sheet.classList.remove('animate-ios-sheet', 'animate-ios-sheet-out');
+        document.getElementById('editTitleInput').value = '';
+        editingLinkId = null;
+        editingTopicId = null;
+
+        // Devuelve el foco al lápiz del enlace; si ya no existe, al elemento previo.
+        const trigger = linkId
+          ? Array.from(document.querySelectorAll('#linksContainer [data-edit-link]'))
+              .find(el => el.dataset.editLink === linkId)
+          : null;
+        const target = trigger || lastFocusedElement;
+        if (target && typeof target.focus === 'function' && document.contains(target)) {
+          target.focus();
+        }
+        lastFocusedElement = null;
+      };
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+        return;
+      }
+
+      sheet.classList.remove('animate-ios-sheet');
+      sheet.classList.add('animate-ios-sheet-out');
+      setTimeout(finish, 240);
+    }
+
+    function renderEditTopicSelector() {
+      const container = document.getElementById('editTopicSelector');
+      container.innerHTML = topics.map(t => {
+        const isSel = editingTopicId === t.id;
+        return `
+          <button
+            type="button"
+            data-edit-topic="${escapeHtml(t.id)}"
+            aria-pressed="${isSel}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[13px] font-medium flex items-center gap-1 transition ios-press ${
+              isSel
+                ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white'
+                : 'bg-white dark:bg-[#2C2C2E] text-black/80 dark:text-white/80'
+            }">
+            <span>${escapeHtml(t.emoji)}</span>
+            <span>${escapeHtml(t.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setEditTopic(topicId) {
+      if (!topics.some(t => t.id === topicId)) return;
+      editingTopicId = topicId;
+      renderEditTopicSelector();
+    }
+
+    function useDomainTitle() {
+      const link = getEditingLink();
+      if (!link) return;
+      const input = document.getElementById('editTitleInput');
+      input.value = getDomain(link.url);
+      input.focus();
+      input.select();
+    }
+
+    function saveEditLink(event) {
+      event.preventDefault();
+      const link = getEditingLink();
+      if (!link) {
+        closeEditModal();
+        return;
+      }
+
+      let title = document.getElementById('editTitleInput').value.trim();
+      title = title.slice(0, 80);
+      link.title = title || getDomain(link.url);
+      if (topics.some(t => t.id === editingTopicId)) {
+        link.topicId = editingTopicId;
+      }
+
+      saveToStorage();
+      renderTopicsBar();
+      renderLinks();
+      closeEditModal();
+      showToast('Enlace actualizado');
+    }
+
+    function trapEditFocus(event) {
+      const modal = document.getElementById('editLinkModal');
+      const focusables = Array.from(
+        modal.querySelectorAll('button, input, [href], select, textarea')
+      ).filter(el => !el.disabled && el.offsetParent !== null);
+      if (!focusables.length) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    // Delegación: la lista se re-renderiza, así que se escucha en el contenedor.
+    document.getElementById('linksContainer').addEventListener('click', (event) => {
+      const editBtn = event.target.closest('[data-edit-link]');
+      if (!editBtn) return;
+      event.preventDefault();
+      openEditModal(editBtn.dataset.editLink);
+    });
+
+    document.getElementById('editTopicSelector').addEventListener('click', (event) => {
+      const topicBtn = event.target.closest('[data-edit-topic]');
+      if (!topicBtn) return;
+      setEditTopic(topicBtn.dataset.editTopic);
+    });
+
+    document.getElementById('editLinkModal').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeEditModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const modal = document.getElementById('editLinkModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeEditModal();
+      } else if (event.key === 'Tab') {
+        trapEditFocus(event);
+      }
+    });
 
     // Utilidades
     function isSameDay(d1, d2) {

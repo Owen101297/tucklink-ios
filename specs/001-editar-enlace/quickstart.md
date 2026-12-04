@@ -118,7 +118,7 @@ location.reload();
 
 ## Definition of Done
 
-- [ ] S1–S10 pasan en localhost.
-- [ ] Sin errores ni warnings nuevos en consola.
-- [ ] `VERSION` de `sw.js` incrementada a `tucklink-v2`.
-- [ ] `git diff` limitado a `tucklink_estilo_apple_ios.html` y `sw.js` (más artefactos de `specs/`).
+- [x] S1–S10 pasan en localhost.
+- [x] Sin errores ni warnings nuevos en consola.
+- [x] `VERSION` de `sw.js` incrementada a `tucklink-v2`.
+- [x] `git diff` limitado a `tucklink_estilo_apple_ios.html` y `sw.js` (más artefactos de `specs/`).
