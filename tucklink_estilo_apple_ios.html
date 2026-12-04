@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Links</title>
+  <meta name="application-name" content="Links">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Links">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- PWA: instalación en iOS / Android -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+
+  <!-- Pantallas de inicio (una por tamaño de dispositivo) -->
+  <link rel="apple-touch-startup-image" href="splash/320x568@2.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/375x667@2.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/414x736@3.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/375x812@3.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/390x844@3.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/393x852@3.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/402x874@3.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/414x896@2.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/414x896@3.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/428x926@3.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/430x932@3.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/440x956@3.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/768x1024@2.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/810x1080@2.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/820x1180@2.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/834x1112@2.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/834x1194@2.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1024x1366@2.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              bgLight: '#F2F2F7',
+              bgDark: '#000000',
+              cardLight: '#FFFFFF',
+              cardDark: '#1C1C1E',
+              fillLight: '#E5E5EA',
+              fillDark: '#2C2C2E',
+              blue: '#007AFF',
+              blueDark: '#0A84FF',
+              sepLight: '#C6C6C8',
+              sepDark: '#38383A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Efecto cristal nativo iOS */
+    .ios-glass {
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    /* Animación tipo hoja modal de iOS */
+    @keyframes iosSheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-ios-sheet {
+      animation: iosSheetUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+    /* Efecto rebote sutil al presionar */
+    .ios-press:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+    /* Píldora toast centrada (Motion controla el resto del transform) */
+    #toast {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    /* Respeta la preferencia de movimiento reducido del sistema */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-ios-sheet { animation: none; }
+      .ios-press:active { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-[#F2F2F7] dark:bg-black text-black dark:text-white min-h-screen flex flex-col selection:bg-[#007AFF] selection:text-white">
+
+  <!-- Barra de Navegación Superior Estilo iOS -->
+  <header class="sticky top-0 z-30 ios-glass bg-[#F2F2F7]/85 dark:bg-black/80 border-b border-black/[0.08] dark:border-white/[0.12] px-4 pt-3 pb-3">
+    <div class="max-w-lg mx-auto">
+      <!-- Título Grande Estilo Apple -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-[28px] font-bold tracking-tight leading-none text-black dark:text-white">Links</h1>
+          <p id="statsText" class="text-[13px] font-medium text-[#8E8E93] mt-1">0 guardados</p>
+        </div>
+
+        <button onclick="openBackupModal()" aria-label="Opciones y respaldo" class="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] ios-press transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tarjeta Principal de Guardado Rápido (Pegar y Guardar) -->
+      <form onsubmit="quickSaveLink(event)" class="bg-white dark:bg-[#1C1C1E] rounded-[18px] p-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none border border-black/[0.04] dark:border-white/[0.06]">
+        <div class="flex items-center gap-2">
+          <!-- Campo estilo barra iOS -->
+          <div class="flex-1 flex items-center bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-[12px] px-3 py-2">
+            <svg class="w-4 h-4 text-[#8E8E93] mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+            <input
+              type="url"
+              id="quickUrlInput"
+              required
+              oninput="autoSelectQuickTopic()"
+              placeholder="Pegar enlace..."
+              class="w-full bg-transparent text-[15px] text-black dark:text-white placeholder-[#8E8E93] focus:outline-none"
+            >
+          </div>
+
+          <!-- Botón Pegar -->
+          <button
+            type="button"
+            onclick="pasteDirect()"
+            class="px-3 py-2 rounded-[12px] bg-[#E5E5EA] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#007AFF] dark:text-[#0A84FF] ios-press transition shrink-0"
+          >
+            Pegar
+          </button>
+
+          <!-- Botón Guardar Azul Apple -->
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-[12px] bg-[#007AFF] dark:bg-[#0A84FF] text-[14px] font-semibold text-white ios-press transition shrink-0"
+          >
+            Guardar
+          </button>
+        </div>
+
+        <!-- Selector de Tema Integrado (Píldoras suaves) -->
+        <div id="quickTopicSelector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 mt-2.5 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <!-- Renderizado dinámico -->
+        </div>
+      </form>
+
+      <!-- Barra Segmented / Filtros por Tema -->
+      <div id="topicsBar" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Renderizado dinámico -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Lista Principal Estilo iOS Grouped Table View -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-16">
+    <!-- PWA: sugerencia de instalación (solo Safari iOS, fuera de modo app) -->
+    <div id="installCard" class="hidden mb-4">
+      <div class="relative bg-white dark:bg-[#1C1C1E] rounded-[18px] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none border border-black/[0.04] dark:border-white/[0.06]">
+        <button
+          type="button"
+          onclick="dismissInstallCard()"
+          aria-label="Ocultar sugerencia de instalación"
+          class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] flex items-center justify-center text-[#8E8E93] active:scale-95 transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="flex items-start gap-3 pr-6">
+          <div class="w-10 h-10 rounded-[12px] bg-gradient-to-b from-[#0A84FF] to-[#0063E0] flex items-center justify-center text-white shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V3m0 0L8 7m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-[15px] font-semibold text-black dark:text-white">Instala Links en tu iPhone</h2>
+            <p class="text-[13px] text-[#8E8E93] leading-snug mt-0.5">
+              Toca <span class="text-[#007AFF] dark:text-[#0A84FF] font-medium">Compartir</span> en Safari y elige
+              <span class="text-black dark:text-white font-medium">Añadir a pantalla de inicio</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="linksContainer" class="space-y-6"></div>
+
+    <!-- Estado Vacío Estilo Apple -->
+    <div id="emptyState" class="hidden text-center py-20 px-6">
+      <div class="w-16 h-16 mx-auto rounded-[18px] bg-white dark:bg-[#1C1C1E] shadow-sm flex items-center justify-center text-[#8E8E93] mb-3.5">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+        </svg>
+      </div>
+      <h3 class="text-[17px] font-semibold text-black dark:text-white">Sin enlaces</h3>
+      <p class="text-[14px] text-[#8E8E93] mt-1 max-w-[250px] mx-auto leading-snug">
+        Toca <strong>Pegar</strong> arriba y luego <strong>Guardar</strong> para organizarlos por fecha y tema.
+      </p>
+    </div>
+  </main>
+
+  <!-- MODAL ESTILO ALERTA APPLE: Nuevo Tema -->
+  <div id="topicModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-6">
+    <div class="bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass w-full max-w-[280px] rounded-[20px] overflow-hidden shadow-2xl border border-black/[0.05] dark:border-white/[0.1]">
+      <form onsubmit="createQuickTopic(event)">
+        <div class="p-4 text-center">
+          <h3 class="text-[17px] font-semibold text-black dark:text-white">Nuevo tema</h3>
+          <p class="text-[13px] text-[#8E8E93] mt-0.5 mb-3">Escribe un nombre corto</p>
+          <input
+            type="text"
+            id="newTopicInput"
+            required
+            placeholder="Ej. Recetas, Noticias..."
+            class="w-full bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-[10px] px-3 py-2 text-[14px] text-black dark:text-white placeholder-[#8E8E93] focus:outline-none"
+          >
+        </div>
+        <div class="grid grid-cols-2 border-t border-black/[0.1] dark:border-white/[0.12] divide-x divide-black/[0.1] dark:divide-white/[0.12]">
+          <button type="button" onclick="closeTopicModal()" class="py-3 text-[16px] text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/5 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="py-3 text-[16px] font-semibold text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/5 transition">
+            Crear
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HOJA MODAL ESTILO iOS (ACTION SHEET): Respaldo y App Nativa -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-[#F2F2F7] dark:bg-[#1C1C1E] w-full max-w-lg rounded-t-[24px] sm:rounded-[24px] p-5 pb-8 shadow-2xl animate-ios-sheet">
+      <!-- Indicador superior tipo iPhone -->
+      <div class="w-9 h-1 rounded-full bg-black/20 dark:bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-[20px] font-bold text-black dark:text-white">Datos y App</h2>
+        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[#8E8E93]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Grupo estilo Ajustes de iOS -->
+      <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden mb-4">
+        <button onclick="exportData()" class="w-full px-4 py-3.5 text-left text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-between active:bg-black/5 dark:active:bg-white/5 transition">
+          <span>Exportar copia (.JSON)</span>
+          <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+
+        <label class="w-full px-4 py-3.5 text-left text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-between active:bg-black/5 dark:active:bg-white/5 transition cursor-pointer">
+          <span>Restaurar copia (.JSON)</span>
+          <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+        </label>
+      </div>
+
+      <div class="bg-white dark:bg-[#2C2C2E] rounded-[16px] p-4">
+        <p id="backupInstallText" class="text-[13px] text-[#8E8E93] leading-relaxed">
+          <strong class="text-black dark:text-white">Instalar en tu pantalla de inicio:</strong> Toca el botón <span class="text-[#007AFF] dark:text-[#0A84FF] font-medium">Compartir</span> en Safari o el menú en Chrome y selecciona <span class="text-black dark:text-white font-medium">"Añadir a pantalla de inicio"</span>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Píldora Notificación Estilo Dynamic Island -->
+  <div id="toast" class="fixed top-3 z-50 hidden px-4 py-2 rounded-full bg-black/90 dark:bg-[#2C2C2E]/95 ios-glass text-white text-[13px] font-medium shadow-xl flex items-center gap-2">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+    <span id="toastMsg">Guardado</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY_LINKS = 'tucklink_items_v1';
+    const STORAGE_KEY_TOPICS = 'tucklink_topics_v1';
+
+    const DEFAULT_TOPICS = [
+      { id: 'general', name: 'General', emoji: '📌' },
+      { id: 'trabajo', name: 'Trabajo', emoji: '💼' },
+      { id: 'ideas', name: 'Ideas', emoji: '💡' },
+      { id: 'aprender', name: 'Aprender', emoji: '📚' },
+      { id: 'videos', name: 'Videos', emoji: '🎬' },
+      { id: 'compras', name: 'Compras', emoji: '🛍️' }
+    ];
+
+    let links = [];
+    let topics = [];
+    let selectedSaveTopic = 'general';
+    let activeTopicFilter = 'all';
+
+    // --- PWA: detección de iOS y modo aplicación ---
+    const INSTALL_DISMISS_KEY = 'tucklink_install_dismissed_v1';
+
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/.test(ua);
+      // iPadOS 13+ se presenta como MacIntel pero con pantalla táctil.
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      return isIOS || isIPadOS;
+    }
+
+    function isStandaloneApp() {
+      return window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    function initInstallCard() {
+      const card = document.getElementById('installCard');
+      const installText = document.getElementById('backupInstallText');
+
+      if (isStandaloneApp()) {
+        if (card) card.classList.add('hidden');
+        if (installText) {
+          installText.innerHTML = '<strong class="text-black dark:text-white">Ya está instalada.</strong> Esta app se abre en modo aplicación desde tu pantalla de inicio, con acceso sin conexión.';
+        }
+        return;
+      }
+
+      // El banner solo tiene sentido en Safari de iPhone/iPad.
+      if (!card || !isIOSDevice()) {
+        if (card) card.classList.add('hidden');
+        return;
+      }
+
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (e) {}
+      card.classList.toggle('hidden', dismissed);
+    }
+
+    function dismissInstallCard() {
+      const card = document.getElementById('installCard');
+      if (card) card.classList.add('hidden');
+      try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      checkSharedUrlParams();
+      renderQuickTopicSelector();
+      renderTopicsBar();
+      renderLinks();
+      initInstallCard();
+    });
+
+    function loadFromStorage() {
+      try {
+        const savedTopics = localStorage.getItem(STORAGE_KEY_TOPICS);
+        topics = savedTopics ? JSON.parse(savedTopics) : [...DEFAULT_TOPICS];
+
+        const savedLinks = localStorage.getItem(STORAGE_KEY_LINKS);
+        links = savedLinks ? JSON.parse(savedLinks) : [];
+      } catch (e) {
+        topics = [...DEFAULT_TOPICS];
+        links = [];
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY_LINKS, JSON.stringify(links));
+      localStorage.setItem(STORAGE_KEY_TOPICS, JSON.stringify(topics));
+    }
+
+    function checkSharedUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedUrl = params.get('url') || extractUrlFromText(params.get('text') || '');
+      if (sharedUrl) {
+        document.getElementById('quickUrlInput').value = sharedUrl;
+        autoSelectQuickTopic();
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+
+    function extractUrlFromText(text) {
+      const match = text.match(/https?:\/\/[^\s]+/);
+      return match ? match[0] : '';
+    }
+
+    // Selector de Tema rápido en la tarjeta superior
+    function renderQuickTopicSelector() {
+      const container = document.getElementById('quickTopicSelector');
+      let html = `<span class="text-[12px] font-medium text-[#8E8E93] shrink-0 mr-1">Tema:</span>`;
+
+      html += topics.map(t => {
+        const isSel = selectedSaveTopic === t.id;
+        return `
+          <button type="button" onclick="setSaveTopic('${t.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[12px] font-medium flex items-center gap-1 transition ios-press ${
+            isSel
+              ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white'
+              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-black/80 dark:text-white/80'
+          }">
+            <span>${t.emoji}</span>
+            <span>${escapeHtml(t.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      html += `
+        <button type="button" onclick="openTopicModal()" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] ios-press">
+          + Nuevo
+        </button>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function setSaveTopic(topicId) {
+      selectedSaveTopic = topicId;
+      renderQuickTopicSelector();
+    }
+
+    function autoSelectQuickTopic() {
+      const urlVal = document.getElementById('quickUrlInput').value.trim().toLowerCase();
+      if (!urlVal) return;
+
+      if (urlVal.includes('youtube.com') || urlVal.includes('youtu.be') || urlVal.includes('tiktok.com') || urlVal.includes('instagram.com')) {
+        if (topics.some(t => t.id === 'videos')) setSaveTopic('videos');
+      } else if (urlVal.includes('amazon.') || urlVal.includes('mercadolibre.') || urlVal.includes('aliexpress.')) {
+        if (topics.some(t => t.id === 'compras')) setSaveTopic('compras');
+      } else if (urlVal.includes('github.com') || urlVal.includes('notion.so') || urlVal.includes('docs.google.')) {
+        if (topics.some(t => t.id === 'trabajo')) setSaveTopic('trabajo');
+      }
+    }
+
+    async function pasteDirect() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const extracted = extractUrlFromText(text) || text.trim();
+          if (extracted) {
+            document.getElementById('quickUrlInput').value = extracted;
+            autoSelectQuickTopic();
+            showToast('Pegado');
+            return;
+          }
+        }
+      } catch (e) {}
+      document.getElementById('quickUrlInput').focus();
+      showToast('Mantén presionado y pega', 'orange');
+    }
+
+    function quickSaveLink(e) {
+      e.preventDefault();
+      const input = document.getElementById('quickUrlInput');
+      let url = input.value.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+      const domain = getDomain(url);
+      links.unshift({
+        id: 'link_' + Date.now(),
+        url,
+        title: domain,
+        topicId: selectedSaveTopic,
+        createdAt: new Date().toISOString()
+      });
+
+      saveToStorage();
+      input.value = '';
+      renderTopicsBar();
+      renderLinks();
+      showToast('Link guardado');
+    }
+
+    function openTopicModal() {
+      document.getElementById('topicModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newTopicInput').focus(), 60);
+    }
+
+    function closeTopicModal() {
+      document.getElementById('topicModal').classList.add('hidden');
+      document.getElementById('newTopicInput').value = '';
+    }
+
+    function createQuickTopic(e) {
+      e.preventDefault();
+      const name = document.getElementById('newTopicInput').value.trim();
+      if (!name) return;
+      const emojis = ['🔖', '🚀', '🎯', '🧠', '🎨', '⚡', '📂', '🌟'];
+      const newId = 'topic_' + Date.now();
+      topics.push({ id: newId, name, emoji: emojis[Math.floor(Math.random() * emojis.length)] });
+      saveToStorage();
+      selectedSaveTopic = newId;
+      closeTopicModal();
+      renderQuickTopicSelector();
+      renderTopicsBar();
+      showToast(`Tema "${name}" creado`);
+    }
+
+    // Barra de filtros por tema
+    function renderTopicsBar() {
+      const bar = document.getElementById('topicsBar');
+      const allActive = activeTopicFilter === 'all';
+
+      let html = `
+        <button onclick="setTopicFilter('all')" class="shrink-0 px-3 py-1 rounded-full text-[13px] font-semibold transition ios-press ${
+          allActive
+            ? 'bg-black dark:bg-white text-white dark:text-black'
+            : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/70 dark:text-white/70'
+        }">
+          Todos (${links.length})
+        </button>
+      `;
+
+      topics.forEach(topic => {
+        const count = links.filter(l => l.topicId === topic.id).length;
+        if (count === 0 && activeTopicFilter !== topic.id) return;
+        const isActive = activeTopicFilter === topic.id;
+        html += `
+          <button onclick="setTopicFilter('${topic.id}')" class="shrink-0 px-3 py-1 rounded-full text-[13px] font-medium flex items-center gap-1 transition ios-press ${
+            isActive
+              ? 'bg-black dark:bg-white text-white dark:text-black font-semibold'
+              : 'bg-black/[0.05] dark:bg-white/[0.1] text-black/80 dark:text-white/80'
+          }">
+            <span>${topic.emoji}</span>
+            <span>${escapeHtml(topic.name)}</span>
+            <span class="text-[11px] opacity-60">${count}</span>
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+    }
+
+    function setTopicFilter(topicId) {
+      activeTopicFilter = topicId;
+      renderTopicsBar();
+      renderLinks();
+    }
+
+    // Renderizado agrupado estilo iOS Inset Grouped List
+    function renderLinks() {
+      const container = document.getElementById('linksContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = links.filter(item => {
+        if (activeTopicFilter !== 'all' && item.topicId !== activeTopicFilter) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      document.getElementById('statsText').textContent = `${links.length} ${links.length === 1 ? 'guardado' : 'guardados'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const groups = {};
+      filtered.forEach(item => {
+        const label = formatDateGroupHeader(new Date(item.createdAt));
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(item);
+      });
+
+      let html = '';
+      for (const [dateLabel, groupItems] of Object.entries(groups)) {
+        html += `
+          <section>
+            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-3 mb-1.5">
+              ${dateLabel}
+            </h2>
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)] dark:shadow-none">
+              ${groupItems.map(item => createLinkRowHtml(item)).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function createLinkRowHtml(item) {
+      const topic = topics.find(t => t.id === item.topicId) || { name: 'General', emoji: '📌' };
+      const domain = getDomain(item.url);
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+      const timeFormatted = new Date(item.createdAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      const exactDate = new Date(item.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+
+      return `
+        <div data-link-row="${escapeHtml(item.id)}" class="flex items-center justify-between px-3.5 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.04] transition">
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 flex items-center gap-3 pr-2">
+            <!-- Icono App Estilo iOS -->
+            <div class="w-10 h-10 rounded-[11px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="${faviconUrl}" alt="" class="w-5 h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="hidden text-sm">🔗</span>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <p class="text-[15px] font-semibold text-black dark:text-white truncate leading-snug">
+                ${escapeHtml(domain)}
+              </p>
+              <p class="text-[12px] text-[#8E8E93] truncate">
+                ${escapeHtml(item.url)}
+              </p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-medium text-black/80 dark:text-white/80">
+                  <span>${topic.emoji}</span>
+                  <span>${escapeHtml(topic.name)}</span>
+                </span>
+                <span class="text-[11px] text-[#8E8E93]">${exactDate} · ${timeFormatted}</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Acciones rápidas -->
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="copyLinkUrl('${escapeHtml(item.url)}')" title="Copiar" class="w-8 h-8 rounded-full flex items-center justify-center text-[#007AFF] dark:text-[#0A84FF] active:bg-black/5 dark:active:bg-white/10 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+            <button onclick="deleteLink('${item.id}')" title="Borrar" class="w-8 h-8 rounded-full flex items-center justify-center text-[#FF3B30] dark:text-[#FF453A] active:bg-black/5 dark:active:bg-white/10 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteLink(id) {
+      links = links.filter(l => l.id !== id);
+      saveToStorage();
+      renderTopicsBar();
+      renderLinks();
+      showToast('Eliminado', 'red');
+    }
+
+    function copyLinkUrl(url) {
+      const temp = document.createElement('textarea');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copiado al portapapeles');
+    }
+
+    // Respaldo
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+
+    function exportData() {
+      const payload = { app: 'Links', exportedAt: new Date().toISOString(), topics, links };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `links-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.links)) {
+            links = data.links;
+            if (Array.isArray(data.topics)) topics = data.topics;
+            saveToStorage();
+            renderTopicsBar();
+            renderLinks();
+            closeBackupModal();
+            showToast(`${links.length} links restaurados`);
+          }
+        } catch (err) {
+          showToast('Archivo inválido', 'red');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Utilidades
+    function isSameDay(d1, d2) {
+      return d1.getFullYear() === d2.getFullYear() &&
+             d1.getMonth() === d2.getMonth() &&
+             d1.getDate() === d2.getDate();
+    }
+
+    function formatDateGroupHeader(date) {
+      const now = new Date();
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+
+      if (isSameDay(date, now)) return 'Hoy';
+      if (isSameDay(date, yesterday)) return 'Ayer';
+
+      return date.toLocaleDateString('es-CO', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+      });
+    }
+
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return url;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    let toastTimeout;
+    function showToast(msg, type = 'green') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toastDot');
+      document.getElementById('toastMsg').textContent = msg;
+
+      const colors = { green: 'bg-[#34C759]', red: 'bg-[#FF3B30]', orange: 'bg-[#FF9500]' };
+      dot.className = `w-2 h-2 rounded-full ${colors[type] || colors.green}`;
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2000);
+    }
+  </script>
+
+  <!-- PWA: service worker para funcionar sin conexión -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (location.protocol === 'https:' || isLocal) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('[sw] No se pudo registrar el service worker.', err);
+          });
+        });
+      }
+    }
+  </script>
+
+  <!-- Motion (motion.dev): animaciones con física tipo iOS -->
+  <script type="module">
+    // Se carga aparte: si el CDN falla o el usuario prefiere menos movimiento,
+    // la app sigue funcionando exactamente igual (sin animaciones).
+    (async () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let animate, stagger;
+      try {
+        const motion = await import('https://cdn.jsdelivr.net/npm/motion@12/+esm');
+        animate = motion.animate;
+        stagger = motion.stagger;
+      } catch (err) {
+        console.warn('[motion] No se pudo cargar la librería; se mantienen las animaciones CSS.', err);
+        return;
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const APPLE_EASE = [0.32, 0.72, 0, 1];
+      const SPRING = { type: 'spring', stiffness: 420, damping: 34 };
+      const seenRows = new Set();
+
+      // --- Entrada de filas: stagger al pintar la lista ---
+      function animateFreshRows() {
+        const rows = Array.from(document.querySelectorAll('#linksContainer [data-link-row]'));
+        const fresh = rows.filter((row) => !seenRows.has(row.dataset.linkRow));
+        rows.forEach((row) => seenRows.add(row.dataset.linkRow));
+        if (!fresh.length) return;
+
+        animate(fresh, { opacity: [0, 1], y: [10, 0] }, {
+          delay: stagger(0.045),
+          ...SPRING
+        });
+      }
+
+      const originalRenderLinks = window.renderLinks;
+      window.renderLinks = function () {
+        originalRenderLinks.apply(this, arguments);
+        animateFreshRows();
+      };
+      animateFreshRows(); // anima también la primera pintada
+
+      // --- Eliminar: la fila se colapsa antes de desaparecer ---
+      const originalDeleteLink = window.deleteLink;
+      window.deleteLink = function (id) {
+        const row = Array.from(document.querySelectorAll('#linksContainer [data-link-row]'))
+          .find((el) => el.dataset.linkRow === id);
+        if (!row) return originalDeleteLink(id);
+
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          originalDeleteLink(id);
+        };
+
+        row.style.overflow = 'hidden';
+        animate(row, { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }, {
+          duration: 0.22,
+          ease: APPLE_EASE
+        }).finished.then(finish, finish);
+      };
+
+      // --- Hoja modal (Respaldo): spring desde abajo ---
+      const backupOverlay = $('backupModal');
+      const backupSheet = backupOverlay.firstElementChild;
+      const originalOpenBackup = window.openBackupModal;
+      const originalCloseBackup = window.closeBackupModal;
+
+      window.openBackupModal = function () {
+        backupSheet.classList.remove('animate-ios-sheet');
+        originalOpenBackup();
+        backupOverlay.style.opacity = '0';
+        animate(backupOverlay, { opacity: 1 }, { duration: 0.2, ease: 'easeOut' });
+        animate(backupSheet, { y: ['100%', '0%'] }, {
+          type: 'spring', stiffness: 300, damping: 32, mass: 0.9
+        });
+      };
+
+      window.closeBackupModal = function () {
+        animate(backupSheet, { y: '100%' }, { duration: 0.26, ease: APPLE_EASE });
+        animate(backupOverlay, { opacity: 0 }, { duration: 0.26, ease: APPLE_EASE })
+          .finished.then(() => {
+            originalCloseBackup();
+            requestAnimationFrame(() => {
+              backupOverlay.style.opacity = '';
+              backupSheet.style.transform = '';
+            });
+          }, () => {});
+      };
+
+      // --- Alerta "Nuevo tema": escala con spring ---
+      const topicOverlay = $('topicModal');
+      const topicCard = topicOverlay.firstElementChild;
+      const originalOpenTopic = window.openTopicModal;
+      const originalCloseTopic = window.closeTopicModal;
+
+      window.openTopicModal = function () {
+        originalOpenTopic();
+        animate(topicOverlay, { opacity: [0, 1] }, { duration: 0.16, ease: 'easeOut' });
+        animate(topicCard, { opacity: [0, 1], scale: [0.92, 1], y: [8, 0] }, SPRING);
+      };
+
+      window.closeTopicModal = function () {
+        animate(topicCard, { opacity: 0, scale: 0.96 }, { duration: 0.14, ease: 'easeIn' });
+        animate(topicOverlay, { opacity: 0 }, { duration: 0.16, ease: 'easeIn' })
+          .finished.then(() => {
+            originalCloseTopic();
+            requestAnimationFrame(() => {
+              topicOverlay.style.opacity = '';
+              topicCard.style.transform = '';
+              topicCard.style.opacity = '';
+            });
+          }, () => {});
+      };
+
+      // --- Toast: entra con rebote (Dynamic Island) ---
+      const originalShowToast = window.showToast;
+      window.showToast = function (msg, type) {
+        originalShowToast(msg, type);
+        animate($('toast'), {
+          x: '-50%',
+          y: [-14, 0],
+          scale: [0.92, 1],
+          opacity: [0, 1]
+        }, { type: 'spring', stiffness: 500, damping: 26 });
+      };
+    })();
+  </script>
+</body>
+</html>
